@@ -38,6 +38,19 @@ const EVIDENCE_ICON: Record<EvidenceChallenge['evidenceType'], string> = {
   customs_form: 'local_shipping',
 };
 
+const WRONG_ANSWER_GUIDE: Record<EvidenceChallenge['skillFocus'], string> = {
+  part_of_speech:
+    'ยังไม่ถูกต้อง — Guide: ดูคำที่อยู่หน้าและหลังช่องว่าง (เช่น กริยา, คำนาม, คำคุณศัพท์ หรือบุพบท) แล้วเช็กว่าช่องว่างต้องการ Noun / Verb / Adj / Adv (-ly)',
+  grammar:
+    'ยังไม่ถูกต้อง — Guide: สังเกตคำบอกเวลาในประโยค (เช่น yesterday, by the time), โครงสร้าง Tense หรือคำบุพบทที่ใช้คู่กับคำข้างหน้า',
+  vocabulary:
+    'ยังไม่ถูกต้อง — Guide: อ่านบริบททั้งประโยค (ลองจิ้มคำศัพท์ที่ไม่คุ้นเพื่อดูคำแปล) แล้วเลือกคำที่ความหมายเข้ากับสถานการณ์ของหลักฐานที่สุด',
+  reading:
+    'ยังไม่ถูกต้อง — Guide: ลองอ่านข้อความหลักฐานอีกครั้ง (จิ้มคำศัพท์เพื่อดูคำแปลทีละคำได้) แล้วเทียบใจความสำคัญกับตัวเลือกดูครับ',
+  listening_accent:
+    'ยังไม่ถูกต้อง — Guide: กดปุ่ม "ฟังเสียง" อีกครั้ง (ปรับความเร็วเป็น 0.75x ช้าลงได้) แล้วจับใจความว่าผู้พูดกล่าวถึงใคร เวลาไหน หรือสั่งให้ทำอะไร',
+};
+
 export const InvestigationView: React.FC<InvestigationViewProps> = ({
   activeCase,
   soundEnabled,
@@ -714,7 +727,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
 
                   {feedback === 'wrong' && !isSolved && (
                     <div className="feedback-banner feedback-wrong">
-                      <PixelIcon name="cancel" size={16} /> ยังไม่ถูกต้อง! ลองสังเกตคำรอบข้างหรือฟังเสียงใหม่อีกครั้งครับ
+                      <PixelIcon name="cancel" size={16} /> {WRONG_ANSWER_GUIDE[ch.skillFocus]}
                     </div>
                   )}
 
