@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CaseBoard, type BoardDrawerTab } from './components/CaseBoard';
+import { ChiefCoachBar } from './components/ChiefCoachBar';
 import { InvestigationView } from './components/InvestigationView';
 import { PixelAvatar } from './components/PixelAvatar';
 import { PixelIcon } from './components/PixelIcon';
 import { PixelSceneBanner } from './components/PixelSceneBanner';
 import { TitleScreen } from './components/TitleScreen';
-import { TutorialModal } from './components/TutorialModal';
 import { ALL_CASES, pickDailyBoardCases } from './data/cases';
 import { getRankInfo } from './data/officeUpgrades';
 import type {
@@ -81,7 +81,7 @@ function getInitialProgress(): PlayerProgress {
 export function App() {
   const [progress, setProgress] = useState<PlayerProgress>(getInitialProgress);
   const [showTitleScreen, setShowTitleScreen] = useState<boolean>(true);
-  const [showTutorial, setShowTutorial] = useState<boolean>(false);
+  const [tutorialStep, setTutorialStep] = useState<number | null>(null);
   const [activeCaseId, setActiveCaseId] = useState<string | null>(null);
   const [activeDrawer, setActiveDrawer] = useState<BoardDrawerTab>('none');
 
@@ -217,14 +217,14 @@ export function App() {
         soundEnabled={progress.soundEnabled}
         onStartOrContinue={() => {
           setShowTitleScreen(false);
-          setShowTutorial(true);
+          setTutorialStep(activeCaseId ? 1 : 0);
         }}
         onNewGame={() => {
           setProgress((prev) => createFreshProgress(prev.soundEnabled));
           setActiveCaseId(null);
           setActiveDrawer('none');
           setShowTitleScreen(false);
-          setShowTutorial(true);
+          setTutorialStep(0);
         }}
       />
     );
@@ -271,7 +271,7 @@ export function App() {
             <button
               type="button"
               className="pixel-btn pixel-btn-sm pixel-btn-slate"
-              onClick={() => setShowTutorial(true)}
+              onClick={() => setTutorialStep(activeCase ? 1 : 0)}
             >
               <PixelIcon name="help" size={16} /> วิธีเล่น
             </button>
@@ -305,8 +305,11 @@ export function App() {
             onBackToBoard={() => {
               playPixelSfx('click', progress.soundEnabled);
               setActiveCaseId(null);
+              if (tutorialStep !== null) setTutorialStep(null);
             }}
             onCaseSolved={handleCaseSolved}
+            tutorialStep={tutorialStep}
+            onSetTutorialStep={setTutorialStep}
           />
         ) : (
           <CaseBoard
@@ -321,6 +324,7 @@ export function App() {
             solvedCaseIds={progress.solvedCaseIds}
             savedVocab={progress.savedVocab}
             activeDrawer={activeDrawer}
+            tutorialStep={tutorialStep}
             onSetDrawer={(tab) => {
               playPixelSfx('click', progress.soundEnabled);
               setActiveDrawer(tab);
@@ -329,16 +333,26 @@ export function App() {
             onSelectCase={(c) => {
               playPixelSfx('click', progress.soundEnabled);
               setActiveCaseId(c.id);
+              if (tutorialStep === 0) {
+                setTutorialStep(1);
+              }
             }}
             onNextDay={handleNextDay}
           />
         )}
       </main>
 
-      {showTutorial && (
-        <TutorialModal
-          soundEnabled={progress.soundEnabled}
-          onClose={() => setShowTutorial(false)}
+      {tutorialStep !== null && (
+        <ChiefCoachBar
+          step={tutorialStep}
+          onSkip={() => {
+            playPixelSfx('click', progress.soundEnabled);
+            setTutorialStep(null);
+          }}
+          onFinish={() => {
+            playPixelSfx('correct', progress.soundEnabled);
+            setTutorialStep(null);
+          }}
         />
       )}
     </div>

@@ -21,6 +21,7 @@ interface CaseBoardProps {
   solvedCaseIds: string[];
   savedVocab: VocabNote[];
   activeDrawer: BoardDrawerTab;
+  tutorialStep?: number | null;
   onSetDrawer: (tab: BoardDrawerTab) => void;
   onBuyUpgrade: (upgrade: OfficeUpgrade) => void;
   onSelectCase: (c: DetectiveCase) => void;
@@ -39,12 +40,14 @@ export const CaseBoard: React.FC<CaseBoardProps> = ({
   solvedCaseIds,
   savedVocab,
   activeDrawer,
+  tutorialStep = null,
   onSetDrawer,
   onBuyUpgrade,
   onSelectCase,
   onNextDay,
 }) => {
   const { current: currentRank } = getRankInfo(xp);
+  const firstPlayableCaseId = dailyCases.find((c) => c.difficulty <= currentRank.maxDifficulty)?.id;
 
   const toggleTab = (tab: BoardDrawerTab) => {
     onSetDrawer(activeDrawer === tab ? 'none' : tab);
@@ -302,7 +305,7 @@ export const CaseBoard: React.FC<CaseBoardProps> = ({
                       : isSolved
                       ? 'pixel-btn-green'
                       : 'pixel-btn-primary'
-                  }`}
+                  } ${tutorialStep === 0 && c.id === firstPlayableCaseId ? 'tutorial-spotlight' : ''}`}
                   onClick={() => onSelectCase(c)}
                 >
                   {isLocked && reqRank ? (

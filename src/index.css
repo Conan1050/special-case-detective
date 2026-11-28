@@ -1734,3 +1734,87 @@ body {
     text-align: center;
   }
 }
+
+/* In-Game Turn-Based Style Spotlight & Chief Coach Bar */
+@keyframes tutorialPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px #facc15, 0 0 14px rgba(250, 204, 21, 0.75);
+  }
+  50% {
+    box-shadow: 0 0 0 5px #f59e0b, 0 0 22px rgba(245, 158, 11, 0.95);
+  }
+}
+
+.tutorial-spotlight {
+  position: relative;
+  z-index: 20;
+  outline: 3px solid #fef08a;
+  animation: tutorialPulse 1.3s infinite ease-in-out;
+}
+
+.chief-coach-bar {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 24px);
+  max-width: 780px;
+  z-index: 95;
+  pointer-events: none;
+}
+
+.chief-coach-inner {
+  pointer-events: auto;
+  background: #0f172a;
+  border-color: var(--amber);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+}
+
+.chief-coach-avatar {
+  flex-shrink: 0;
+}
+
+.chief-coach-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.chief-coach-title {
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 0.92rem;
+  margin-bottom: 2px;
+}
+
+.chief-coach-desc {
+  color: #e2e8f0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.chief-coach-actions {
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .chief-coach-inner {
+    flex-wrap: wrap;
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .chief-coach-avatar {
+    display: none;
+  }
+
+  .chief-coach-actions {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+  }
+}

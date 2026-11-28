@@ -23,6 +23,8 @@ interface InvestigationViewProps {
   onUseCoffeeShield: () => void;
   onUseCatHint: () => void;
   onBackToBoard: () => void;
+  tutorialStep?: number | null;
+  onSetTutorialStep?: (step: number | null) => void;
   onCaseSolved: (
     caseItem: DetectiveCase,
     unlockedVocab: VocabNote[],
@@ -61,6 +63,8 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
   onUseCoffeeShield,
   onUseCatHint,
   onBackToBoard,
+  tutorialStep = null,
+  onSetTutorialStep,
   onCaseSolved,
 }) => {
   const [solvedChallengeIds, setSolvedChallengeIds] = useState<string[]>([]);
@@ -171,12 +175,18 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
       newlyUnlockedTitle,
       newlyUnlockedHqTitle,
     });
+    if (tutorialStep === 2 && (opt.unlocksChallengeId || collectedChallengeIds.length > 0)) {
+      onSetTutorialStep?.(3);
+    }
   };
 
   const handleRequestHqFile = (challengeId: string) => {
     if (collectedChallengeIds.includes(challengeId)) return;
     playPixelSfx('correct', soundEnabled);
     setCollectedChallengeIds((prev) => [...prev, challengeId]);
+    if (tutorialStep === 2) {
+      onSetTutorialStep?.(3);
+    }
   };
 
   const handlePlayAudio = (ch: EvidenceChallenge) => {
@@ -239,6 +249,9 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
         ...prev,
         [ch.skillFocus]: (prev[ch.skillFocus] ?? 0) + skillGain,
       }));
+      if (tutorialStep === 4) {
+        onSetTutorialStep?.(5);
+      }
     } else {
       playPixelSfx('wrong', soundEnabled);
       if (coffeeShieldAvailable && !mistakeMap[ch.id]) {
@@ -346,15 +359,25 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
         </button>
         <button
           type="button"
-          className={`phase-tab-btn ${activeTab === 'evidence' ? 'phase-tab-active' : ''}`}
-          onClick={() => setActiveTab('evidence')}
+          className={`phase-tab-btn ${activeTab === 'evidence' ? 'phase-tab-active' : ''} ${
+            tutorialStep === 3 ? 'tutorial-spotlight' : ''
+          }`}
+          onClick={() => {
+            setActiveTab('evidence');
+            if (tutorialStep === 3) onSetTutorialStep?.(4);
+          }}
         >
           <PixelIcon name="folder_open" size={16} /> 2. โต๊ะตรวจหลักฐาน ({solvedChallengeIds.length}/{collectedChallengeIds.length})
         </button>
         <button
           type="button"
-          className={`phase-tab-btn ${activeTab === 'verdict' ? 'phase-tab-active' : ''}`}
-          onClick={() => setActiveTab('verdict')}
+          className={`phase-tab-btn ${activeTab === 'verdict' ? 'phase-tab-active' : ''} ${
+            tutorialStep === 5 ? 'tutorial-spotlight' : ''
+          }`}
+          onClick={() => {
+            setActiveTab('verdict');
+            if (tutorialStep === 5) onSetTutorialStep?.(6);
+          }}
         >
           <PixelIcon name="gavel" size={16} /> 3. สรุปสำนวน & ชี้ตัวคนร้าย
         </button>
@@ -367,7 +390,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
             <PixelIcon name="record_voice_over" size={18} /> ห้องสอบปากคำผู้ต้องสงสัย (คลิกเลือกผู้ต้องสงสัยเพื่อซักถามและเก็บหลักฐาน)
           </h3>
           <div className="suspects-grid">
-            {activeCase.suspects.map((s) => {
+            {activeCase.suspects.map((s, sIdx) => {
               const opts = s.interrogationOptions ?? [];
               const askedCount = opts.filter((o) => askedOptionIds.includes(o.id)).length;
               const isSelected = selectedSuspect?.id === s.id;
@@ -378,10 +401,11 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                   type="button"
                   className={`suspect-card suspect-card-interactive ${
                     isSelected ? 'suspect-card-selected' : ''
-                  }`}
+                  } ${tutorialStep === 1 && sIdx === 0 ? 'tutorial-spotlight' : ''}`}
                   onClick={() => {
                     playPixelSfx('click', soundEnabled);
                     setSelectedSuspectId(s.id);
+                    if (tutorialStep === 1) onSetTutorialStep?.(2);
                   }}
                 >
                   <PixelAvatar avatarId={s.avatarId} size={96} />
@@ -422,7 +446,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
               </div>
 
               <div className="interrogation-questions-list">
-                {(selectedSuspect.interrogationOptions ?? []).map((opt) => {
+                {(selectedSuspect.interrogationOptions ?? []).map((opt, qIdx) => {
                   const isAsked = askedOptionIds.includes(opt.id);
                   return (
                     <div
@@ -451,7 +475,9 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                         )}
                         <button
                           type="button"
-                          className="pixel-btn pixel-btn-sm pixel-btn-amber"
+                          className={`pixel-btn pixel-btn-sm pixel-btn-amber ${
+                            tutorialStep === 2 && qIdx === 0 ? 'tutorial-spotlight' : ''
+                          }`}
                           onClick={() => handleAskQuestion(selectedSuspect.id, opt)}
                         >
                           ถาม →
@@ -727,7 +753,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
 
                   <p className="challenge-prompt">{ch.promptThai}</p>
 
-                  <div className="options-grid">
+                  <div className={`options-grid ${tutorialStep === 4 && !isSolved ? 'tutorial-spotlight' : ''}`}>
                     {ch.options.map((opt, idx) => {
                       const letter = ['A', 'B', 'C', 'D'][idx];
                       const isChosen = selected === idx;
@@ -825,7 +851,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
           )}
 
           {/* Reviewed Evidence & Unlocked Clues Summary */}
-          <div className="verdict-clues-summary">
+          <div className={`verdict-clues-summary ${tutorialStep === 6 ? 'tutorial-spotlight' : ''}`}>
             <h4 className="verdict-subhead">
               <PixelIcon name="fact_check" size={16} /> หลักฐานที่ตรวจผ่านแล้ว ({solvedChallengeIds.length} / {activeCase.challenges.length})
             </h4>
