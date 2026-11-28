@@ -5,6 +5,7 @@ import { PixelAvatar } from './components/PixelAvatar';
 import { PixelIcon } from './components/PixelIcon';
 import { PixelSceneBanner } from './components/PixelSceneBanner';
 import { TitleScreen } from './components/TitleScreen';
+import { TutorialModal } from './components/TutorialModal';
 import { ALL_CASES, pickDailyBoardCases } from './data/cases';
 import { getRankInfo } from './data/officeUpgrades';
 import type {
@@ -80,6 +81,7 @@ function getInitialProgress(): PlayerProgress {
 export function App() {
   const [progress, setProgress] = useState<PlayerProgress>(getInitialProgress);
   const [showTitleScreen, setShowTitleScreen] = useState<boolean>(true);
+  const [showTutorial, setShowTutorial] = useState<boolean>(false);
   const [activeCaseId, setActiveCaseId] = useState<string | null>(null);
   const [activeDrawer, setActiveDrawer] = useState<BoardDrawerTab>('none');
 
@@ -213,12 +215,16 @@ export function App() {
         totalCases={ALL_CASES.length}
         ownedUpgrades={progress.ownedUpgrades}
         soundEnabled={progress.soundEnabled}
-        onStartOrContinue={() => setShowTitleScreen(false)}
+        onStartOrContinue={() => {
+          setShowTitleScreen(false);
+          setShowTutorial(true);
+        }}
         onNewGame={() => {
           setProgress((prev) => createFreshProgress(prev.soundEnabled));
           setActiveCaseId(null);
           setActiveDrawer('none');
           setShowTitleScreen(false);
+          setShowTutorial(true);
         }}
       />
     );
@@ -261,6 +267,13 @@ export function App() {
             >
               <PixelIcon name={progress.soundEnabled ? 'volume_up' : 'volume_off'} size={16} />
               {progress.soundEnabled ? 'SFX ON' : 'SFX OFF'}
+            </button>
+            <button
+              type="button"
+              className="pixel-btn pixel-btn-sm pixel-btn-slate"
+              onClick={() => setShowTutorial(true)}
+            >
+              <PixelIcon name="help" size={16} /> วิธีเล่น
             </button>
             <a
               href="https://forms.gle/GXVcAmDJSSZT7xPc8"
@@ -321,6 +334,13 @@ export function App() {
           />
         )}
       </main>
+
+      {showTutorial && (
+        <TutorialModal
+          soundEnabled={progress.soundEnabled}
+          onClose={() => setShowTutorial(false)}
+        />
+      )}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { getRankInfo } from '../data/officeUpgrades';
 import type { OfficeUpgradeId } from '../types/game';
-import { playPixelSfx } from '../utils/audio';
+import { playPixelSfx, warmUpAudio } from '../utils/audio';
 import { PixelAvatar } from './PixelAvatar';
 import { PixelIcon } from './PixelIcon';
 import { PixelSceneBanner } from './PixelSceneBanner';
@@ -33,6 +33,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   const { current: currentRank } = getRankInfo(xp);
 
   const handleEnter = () => {
+    warmUpAudio();
     playPixelSfx('new_day', soundEnabled);
     onStartOrContinue();
   };

@@ -115,6 +115,16 @@ export function playPixelSfx(type: 'click' | 'correct' | 'wrong' | 'case_win' | 
   }
 }
 
+export function warmUpAudio(): void {
+  const ctx = getAudioContext();
+  if (ctx && ctx.state === 'suspended') {
+    void ctx.resume();
+  }
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    window.speechSynthesis.getVoices();
+  }
+}
+
 export function speakEvidenceAudio(
   text: string,
   accent: AccentType = 'US',
@@ -126,9 +136,14 @@ export function speakEvidenceAudio(
     return false;
   }
 
-  window.speechSynthesis.cancel();
+  const synth = window.speechSynthesis;
+  synth.cancel();
+  if (synth.paused) {
+    synth.resume();
+  }
+
   const utterance = new SpeechSynthesisUtterance(text);
-  const voices = window.speechSynthesis.getVoices();
+  const voices = synth.getVoices();
   const preferredLangs = ACCENT_LANG_MAP[accent];
 
   const accentVoices = voices.filter((v) =>
@@ -165,13 +180,29 @@ export function speakEvidenceAudio(
 
   utterance.rate = rate;
   utterance.pitch = pitch;
+  utterance.volume = 1;
 
-  if (onEnd) {
-    utterance.onend = onEnd;
-    utterance.onerror = onEnd;
-  }
+  let finished = false;
+  const finishOnce = () => {
+    if (finished) return;
+    finished = true;
+    window.clearTimeout(fallbackTimer);
+    onEnd?.();
+  };
 
-  window.speechSynthesis.speak(utterance);
+  // Safety timeout in case mobile browsers miss onend
+  const estimatedMs = Math.max(4000, Math.min(25000, text.length * 95));
+  const fallbackTimer = window.setTimeout(finishOnce, estimatedMs);
+
+  utterance.onend = finishOnce;
+  utterance.onerror = finishOnce;
+
+  // Small delay after cancel() prevents silent drop on some Android/iOS browsers
+  window.setTimeout(() => {
+    if (synth.paused) synth.resume();
+    synth.speak(utterance);
+  }, 40);
+
   return true;
 }
 

@@ -65,6 +65,7 @@ export interface DetectiveRank {
 export interface InterrogationOption {
   id: string;
   questionEnglish: string;
+  questionThai?: string;
   toneThai: string;
   isRecommended?: boolean;
   responseEnglish: string;

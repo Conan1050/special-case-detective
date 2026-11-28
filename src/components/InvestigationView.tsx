@@ -9,6 +9,7 @@ import type {
   VocabNote,
 } from '../types/game';
 import { playPixelSfx, speakEvidenceAudio, stopEvidenceAudio } from '../utils/audio';
+import { InteractiveEnglishText } from './InteractiveEnglishText';
 import { PixelAvatar } from './PixelAvatar';
 import { PixelIcon } from './PixelIcon';
 
@@ -62,6 +63,8 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
     newlyUnlockedHqTitle?: string;
   } | null>(null);
   const [showDialogueThai, setShowDialogueThai] = useState<boolean>(false);
+  const [showQuestionThai, setShowQuestionThai] = useState<boolean>(false);
+  const [audioNotice, setAudioNotice] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState<'interrogate' | 'evidence' | 'verdict'>('interrogate');
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
   const [feedbackMap, setFeedbackMap] = useState<Record<string, 'correct' | 'wrong' | 'shielded'>>({});
@@ -112,6 +115,9 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
     );
     if (!ok) {
       setSpeakingId(null);
+      setAudioNotice(true);
+    } else {
+      setAudioNotice(false);
     }
   };
 
@@ -171,6 +177,9 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
     );
     if (!ok) {
       setSpeakingId(null);
+      setAudioNotice(true);
+    } else {
+      setAudioNotice(false);
     }
   };
 
@@ -371,30 +380,58 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                 <strong>
                   <PixelIcon name="record_voice_over" size={16} /> กำลังสอบปากคำ: {selectedSuspect.name} ({selectedSuspect.role})
                 </strong>
-                <span className="q-tone-badge">
-                  {selectedSuspect.interrogationPromptThai ?? 'เลือกคำถามภาษาอังกฤษด้านล่าง'}
-                </span>
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    className="pixel-btn pixel-btn-sm pixel-btn-slate"
+                    onClick={() => setShowQuestionThai((prev) => !prev)}
+                  >
+                    <PixelIcon name={showQuestionThai ? 'visibility_off' : 'translate'} size={14} />
+                    {showQuestionThai ? 'ซ่อนคำแปลคำถาม' : 'แปลคำถาม'}
+                  </button>
+                  <span className="q-tone-badge">
+                    จิ้มคำศัพท์เพื่อแปลทีละคำได้
+                  </span>
+                </div>
               </div>
 
               <div className="interrogation-questions-list">
                 {(selectedSuspect.interrogationOptions ?? []).map((opt) => {
                   const isAsked = askedOptionIds.includes(opt.id);
                   return (
-                    <button
+                    <div
                       key={opt.id}
-                      type="button"
-                      className={`interrogation-q-btn ${isAsked ? 'interrogation-q-asked' : ''}`}
-                      onClick={() => handleAskQuestion(selectedSuspect.id, opt)}
+                      className={`interrogation-q-btn interrogation-q-card ${
+                        isAsked ? 'interrogation-q-asked' : ''
+                      }`}
                     >
-                      <div className="q-tone-row" style={{ width: '100%', justifyContent: 'space-between' }}>
-                        <span>{opt.questionEnglish}</span>
+                      <div className="q-card-main">
+                        <div className="q-en-text">
+                          <InteractiveEnglishText
+                            text={opt.questionEnglish}
+                            accent={opt.accent ?? 'US'}
+                            gender={selectedSuspect.gender ?? 'neutral'}
+                          />
+                        </div>
+                        {showQuestionThai && opt.questionThai && (
+                          <div className="q-thai-line">({opt.questionThai})</div>
+                        )}
+                      </div>
+                      <div className="q-card-side">
                         {isAsked && (
                           <span className="q-asked-badge">
                             <PixelIcon name="check" size={14} /> ถามแล้ว
                           </span>
                         )}
+                        <button
+                          type="button"
+                          className="pixel-btn pixel-btn-sm pixel-btn-amber"
+                          onClick={() => handleAskQuestion(selectedSuspect.id, opt)}
+                        >
+                          ถาม →
+                        </button>
                       </div>
-                    </button>
+                    </div>
                   );
                 })}
               </div>
@@ -430,7 +467,18 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                       </button>
                     </div>
                   </div>
-                  <p className="dialogue-en">"{activeDialogue.option.responseEnglish}"</p>
+                  <p className="dialogue-en">
+                    <InteractiveEnglishText
+                      text={activeDialogue.option.responseEnglish}
+                      accent={activeDialogue.option.accent ?? 'US'}
+                      gender={selectedSuspect.gender ?? 'neutral'}
+                    />
+                  </p>
+                  {audioNotice && (
+                    <p className="dialogue-th" style={{ color: '#fcd34d' }}>
+                      * อุปกรณ์นี้ไม่รองรับเสียงสังเคราะห์ (TTS) สามารถกดจิ้มคำศัพท์เพื่อแปลหรืออ่านข้อความแทนได้ครับ
+                    </p>
+                  )}
                   {showDialogueThai && (
                     <p className="dialogue-th">({activeDialogue.option.responseThai})</p>
                   )}
@@ -620,7 +668,14 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                     </div>
                   )}
 
-                  <pre className="evidence-doc-box">{ch.evidenceText}</pre>
+                  <pre className="evidence-doc-box">
+                    <InteractiveEnglishText
+                      text={ch.evidenceText}
+                      extraVocab={ch.vocabNotes}
+                      accent={ch.accent ?? 'US'}
+                      gender={ch.voiceGender ?? 'neutral'}
+                    />
+                  </pre>
 
                   <p className="challenge-prompt">{ch.promptThai}</p>
 

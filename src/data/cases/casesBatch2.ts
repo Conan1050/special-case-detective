@@ -28,6 +28,7 @@ export const CASES_BATCH_2: DetectiveCase[] = [
           {
             id: 'int1-q-julian-1',
             questionEnglish: '"With due respect, under which treaty was this diplomatic cargo cleared?"',
+            questionThai: 'ด้วยความเคารพครับ สินค้าทูตชุดนี้ผ่านพิธีการศุลกากรภายใต้สนธิสัญญาฉบับไหนครับ?',
             toneThai: 'ทางการทูต / สุภาพ',
             isRecommended: true,
             responseEnglish: 'Treaty 12 covers all diplomatic pouches! You can read Form #88B yourself.',
@@ -38,6 +39,7 @@ export const CASES_BATCH_2: DetectiveCase[] = [
           {
             id: 'int1-q-julian-2',
             questionEnglish: '"Are you aware of Regulation 4.2 regarding undeclared antiques?"',
+            questionThai: 'คุณทราบเกี่ยวกับกฎระเบียบข้อ 4.2 เรื่องวัตถุโบราณที่ไม่ได้สำแดงไหมครับ?',
             toneThai: 'อ้างอิงกฎหมาย',
             responseEnglish: 'Of course I know the regulations. Nothing in Zone C violates Regulation 4.2.',
             responseThai: 'แน่นอน ผมรู้กฎระเบียบดี ไม่มีอะไรในโซน C ที่ผิดกฎข้อ 4.2 ทั้งนั้น',
@@ -59,6 +61,7 @@ export const CASES_BATCH_2: DetectiveCase[] = [
           {
             id: 'int1-q-nina-1',
             questionEnglish: '"Could you pull up Customs Form #88B and Regulation 4.2 for my review?"',
+            questionThai: 'ช่วยดึงใบสำแดงสินค้า #88B และกฎระเบียบข้อ 4.2 มาให้ผมตรวจดูหน่อยได้ไหมครับ?',
             toneThai: 'สุภาพ / ขอเอกสาร',
             isRecommended: true,
             responseEnglish: 'Right away, Detective. Here are both the declaration form and Regulation 4.2.',
@@ -69,6 +72,7 @@ export const CASES_BATCH_2: DetectiveCase[] = [
           {
             id: 'int1-q-nina-2',
             questionEnglish: '"What happens if diplomatic cargo turns out to contain antiques?"',
+            questionThai: 'จะเกิดอะไรขึ้นถ้าปรากฏว่าสินค้าทูตมีวัตถุโบราณซุกซ่อนอยู่ข้างใน?',
             toneThai: 'ถามข้อกฎหมาย',
             responseEnglish: 'Under Regulation 4.2, undeclared antiques are confiscated immediately. Here is the clause.',
             responseThai: 'ตามกฎ 4.2 วัตถุโบราณที่ไม่ได้สำแดงจะถูกยึดทันทีค่ะ นี่คือตัวบทกฎหมายค่ะ',
@@ -90,6 +94,7 @@ export const CASES_BATCH_2: DetectiveCase[] = [
           {
             id: 'int1-q-omar-1',
             questionEnglish: '"Who gave the order to hold that crate in Zone C until Friday?"',
+            questionThai: 'ใครเป็นคนสั่งให้กักเก็บลังสินค้านั้นไว้ที่โซน C จนถึงวันศุกร์?',
             toneThai: 'จี้ถามตรงจุด',
             isRecommended: true,
             responseEnglish: 'A guy with a British accent told me over the warehouse intercom! Customs HQ recorded the wiretap.',
@@ -208,6 +213,7 @@ export const CASES_BATCH_2: DetectiveCase[] = [
           {
             id: 'nar1-q-rico-1',
             questionEnglish: '"Which crates on Pier 9 were signed off after midnight?"',
+            questionThai: 'ลังสินค้าชุดไหนที่ท่าเรือ 9 ถูกเซ็นอนุมัติหลังเที่ยงคืน?',
             toneThai: 'จี้ถามตารางเรือ',
             isRecommended: true,
             responseEnglish: 'Twenty organic coffee crates! Your undercover informant at the dock called HQ about who swapped the manifests.',
@@ -230,6 +236,7 @@ export const CASES_BATCH_2: DetectiveCase[] = [
           {
             id: 'nar1-q-helena-1',
             questionEnglish: '"Could you release the chemical assay report for the Pier 9 coffee sacks?"',
+            questionThai: 'ช่วยส่งรายงานผลตรวจวิเคราะห์สารเคมีของกระสอบกาแฟที่ท่าเรือ 9 ให้หน่อยได้ไหมครับ?',
             toneThai: 'สุภาพ / ถามเชิงวิชาการ',
             isRecommended: true,
             responseEnglish: 'Certainly. Forensics HQ already has a copy of the lab note on the white powder.',
@@ -240,6 +247,7 @@ export const CASES_BATCH_2: DetectiveCase[] = [
           {
             id: 'nar1-q-helena-2',
             questionEnglish: '"Why does this encrypted Pier 9 note mention keeping the lab seal intact?"',
+            questionThai: 'ทำไมโน้ตเข้ารหัสของท่าเรือ 9 ถึงระบุว่าต้องคงตราประทับห้องแล็บไว้ให้สมบูรณ์?',
             toneThai: 'จี้ถามรหัสลับ',
             responseEnglish: 'That notebook isn\'t mine! Check the note yourself—it\'s just standard shipping jargon.',
             responseThai: 'สมุดโน้ตนั้นไม่ใช่ของฉัน! ลองอ่านดูเองสิ มันก็แค่ศัพท์ขนส่งทั่วไป',
@@ -261,6 +269,7 @@ export const CASES_BATCH_2: DetectiveCase[] = [
           {
             id: 'nar1-q-brock-1',
             questionEnglish: '"Did anyone drop a coded notebook near Warehouse 9?"',
+            questionThai: 'มีใครทำสมุดโน้ตเข้ารหัสตกไว้แถวโกดัง 9 บ้างไหมครับ?',
             toneThai: 'ถามเบาะแสสถานที่',
             isRecommended: true,
             responseEnglish: 'Yeah, I found this torn encrypted note by Pier 9! Here, take it.',
@@ -383,6 +392,7 @@ export const CASES_BATCH_2: DetectiveCase[] = [
           {
             id: 'mur1-q-seb-1',
             questionEnglish: '"Did Lord Redwood leave any threatening correspondence on his study desk?"',
+            questionThai: 'ลอร์ดเรดวูดได้ทิ้งจดหมายข่มขู่ไว้บนโต๊ะทำงานในห้องหนังสือบ้างไหมครับ?',
             toneThai: 'สุภาพ / สอบถามข้อมูล',
             isRecommended: true,
             responseEnglish: 'There was a torn letter on the desk, Detective. I did not dare read the whole thing.',
@@ -393,6 +403,7 @@ export const CASES_BATCH_2: DetectiveCase[] = [
           {
             id: 'mur1-q-seb-2',
             questionEnglish: '"Who holds the master key to the pantry stairs and hallway?"',
+            questionThai: 'ใครเป็นคนถือกุญแจมาสเตอร์ของบันไดห้องเตรียมอาหารและโถงทางเดินครับ?',
             toneThai: 'ถามเจาะจงกุญแจ',
             responseEnglish: 'Only I hold it, though anyone could check the hallway microphone recording at HQ.',
             responseThai: 'มีผมถือไว้คนเดียวครับ แต่คุณลองขอเช็กเสียงจากไมโครโฟนโถงทางเดินที่ HQ ดูได้นะครับ',
@@ -414,6 +425,7 @@ export const CASES_BATCH_2: DetectiveCase[] = [
           {
             id: 'mur1-q-eve-1',
             questionEnglish: '"Was Lord Redwood planning to revise his will over financial disputes?"',
+            questionThai: 'ลอร์ดเรดวูดกำลังวางแผนแก้ไขพินัยกรรมเพราะข้อพิพาททางการเงินใช่ไหมครับ?',
             toneThai: 'ถามเรื่องผลประโยชน์',
             isRecommended: true,
             responseEnglish: 'Yes! I saw this torn threatening letter on his desk earlier that evening.',
@@ -436,6 +448,7 @@ export const CASES_BATCH_2: DetectiveCase[] = [
           {
             id: 'mur1-q-mar-1',
             questionEnglish: '"As a physician, could you tell me what the preliminary forensic timeline revealed?"',
+            questionThai: 'ในฐานะแพทย์ ช่วยบอกได้ไหมครับว่าลำดับเวลานิติเวชเบื้องต้นชี้ให้เห็นอะไร?',
             toneThai: 'สุภาพ / ปรึกษาผู้เชี่ยวชาญ',
             isRecommended: true,
             responseEnglish: 'The door was locked from inside, yet forensics found a secret passage! Request the HQ forensic report and hallway audio.',
@@ -446,6 +459,7 @@ export const CASES_BATCH_2: DetectiveCase[] = [
           {
             id: 'mur1-q-mar-2',
             questionEnglish: '"Did you hear footsteps in the hallway around 9:50 PM?"',
+            questionThai: 'คุณได้ยินเสียงฝีเท้าในโถงทางเดินช่วงเวลาประมาณ 21:50 น. ไหมครับ?',
             toneThai: 'ถามช่วงเวลาเกิดเหตุ',
             responseEnglish: 'I heard a metallic clink near the pantry stairs! HQ already pulled the hallway CCTV audio.',
             responseThai: 'ผมได้ยินเสียงโลหะกระทบกันแถวบันไดห้องเตรียมอาหารครับ! HQ ดึงเสียงกล้องวงจรปิดไว้แล้วครับ',

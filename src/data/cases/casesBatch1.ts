@@ -28,6 +28,7 @@ export const CASES_BATCH_1: DetectiveCase[] = [
           {
             id: 'cyb1-q-mina-1',
             questionEnglish: '"Could you share any suspicious emails employees forwarded to you before 7 PM?"',
+            questionThai: 'คุณช่วยส่งอีเมลน่าสงสัยที่พนักงานส่งต่อมาให้ดูก่อน 1 ทุ่มได้ไหมครับ?',
             toneThai: 'สุภาพ / ขอความร่วมมือ',
             isRecommended: true,
             responseEnglish: 'Sure! An employee forwarded this urgent login alert before I left. It looked sketchy.',
@@ -38,6 +39,7 @@ export const CASES_BATCH_1: DetectiveCase[] = [
           {
             id: 'cyb1-q-mina-2',
             questionEnglish: '"Did anyone have remote access to the server room audio/log alerts?"',
+            questionThai: 'มีใครสามารถเข้าถึงบันทึกเสียงหรือแจ้งเตือนของห้องเซิร์ฟเวอร์จากระยะไกลได้บ้าง?',
             toneThai: 'ถามเจาะระบบ',
             responseEnglish: 'Only the external auditor had temporary VPN access. You can pull the server room alert log from HQ.',
             responseThai: 'มีแค่ผู้ตรวจสอบภายนอกที่ได้สิทธิ์ VPN ชั่วคราวค่ะ คุณขอเบิกไฟล์แจ้งเตือนห้องเซิร์ฟเวอร์จาก HQ ได้เลย',
@@ -59,6 +61,7 @@ export const CASES_BATCH_1: DetectiveCase[] = [
           {
             id: 'cyb1-q-victor-1',
             questionEnglish: '"Why did our firewall flag a log-deletion chat from your audit session?"',
+            questionThai: 'ทำไมไฟร์วอลล์ถึงตรวจพบแชทสั่งลบ Log จากช่วงเวลาที่คุณตรวจสอบระบบ?',
             toneThai: 'จี้ถามตรงจุด',
             isRecommended: true,
             responseEnglish: 'Nonsense! Check the recovered chat log yourself—you cannot prove that alias is mine!',
@@ -69,6 +72,7 @@ export const CASES_BATCH_1: DetectiveCase[] = [
           {
             id: 'cyb1-q-victor-2',
             questionEnglish: '"Which hotel were you staying at during the 11:15 PM audit?"',
+            questionThai: 'คุณพักอยู่ที่โรงแรมไหนในช่วงที่ตรวจสอบระบบตอน 23:15 น.?',
             toneThai: 'ถามยืนยันสถานที่',
             responseEnglish: 'Grand Metro Hotel. I was merely reviewing routine server alerts.',
             responseThai: 'โรงแรม Grand Metro ครับ ผมแค่ตรวจดูแจ้งเตือนระบบตามปกติเท่านั้น',
@@ -90,6 +94,7 @@ export const CASES_BATCH_1: DetectiveCase[] = [
           {
             id: 'cyb1-q-ken-1',
             questionEnglish: '"Did the server room automated alarm trigger during your night shift?"',
+            questionThai: 'สัญญาณเตือนอัตโนมัติของห้องเซิร์ฟเวอร์ดังขึ้นระหว่างกะดึกของคุณไหม?',
             toneThai: 'สุภาพ / ถามข้อมูลเวร',
             isRecommended: true,
             responseEnglish: 'Yes! Around 11:15 PM, the automated voicemail alert rang. Police HQ already recorded a copy.',
@@ -207,6 +212,7 @@ export const CASES_BATCH_1: DetectiveCase[] = [
           {
             id: 'fin1-q-claire-1',
             questionEnglish: '"If you were out of town, could you explain who signed yesterday\'s $45,000 wire memo?"',
+            questionThai: 'ถ้าคุณอยู่ต่างจังหวัด ช่วยอธิบายหน่อยได้ไหมว่าใครเป็นคนเซ็นอนุมัติโอนเงิน $45,000 เมื่อวาน?',
             toneThai: 'สุภาพแต่ตรงจุด',
             isRecommended: true,
             responseEnglish: 'I have no idea! Look at the transfer memo yourself—maybe someone forged my title.',
@@ -217,6 +223,7 @@ export const CASES_BATCH_1: DetectiveCase[] = [
           {
             id: 'fin1-q-claire-2',
             questionEnglish: '"Did you process any Apex Supplies consulting invoices before your trip?"',
+            questionThai: 'คุณได้ทำเรื่องใบแจ้งหนี้ค่าที่ปรึกษาของ Apex Supplies ก่อนไปเที่ยวไหม?',
             toneThai: 'ถามเจาะเอกสาร',
             responseEnglish: 'Never! Pull up the invoice copy—my signature isn\'t even handwritten on it.',
             responseThai: 'ไม่เคยค่ะ! ลองดูสำเนาใบแจ้งหนี้ได้เลย ไม่มีลายเซ็นเขียนมือของฉันด้วยซ้ำ',
@@ -238,6 +245,7 @@ export const CASES_BATCH_1: DetectiveCase[] = [
           {
             id: 'fin1-q-arthur-1',
             questionEnglish: '"Could you provide the Apex Supplies invoice that entered our payment queue?"',
+            questionThai: 'ช่วยส่งใบแจ้งหนี้ของ Apex Supplies ที่เข้ามาในคิวจ่ายเงินให้ดูหน่อยได้ไหมครับ?',
             toneThai: 'เป็นทางการ / ขอเอกสาร',
             isRecommended: true,
             responseEnglish: 'Here is the invoice. It came straight from accounting, and Metro Bank flagged the transfer too.',
@@ -260,6 +268,7 @@ export const CASES_BATCH_1: DetectiveCase[] = [
           {
             id: 'fin1-q-derek-1',
             questionEnglish: '"Don\'t worry—just let me know if Metro Bank\'s fraud desk left any message."',
+            questionThai: 'ไม่ต้องกังวลนะครับ แค่บอกผมว่าฝ่ายป้องกันทุจริตของ Metro Bank ได้ฝากข้อความอะไรไว้ไหม?',
             toneThai: 'เป็นกันเอง / ลดความกดดัน',
             isRecommended: true,
             responseEnglish: 'Yes! Metro Bank called our fraud hotline. Police HQ already has the voicemail recording.',
