@@ -3,6 +3,7 @@ import { CATEGORY_META, SKILL_META } from '../data/cases';
 import type {
   DetectiveCase,
   EvidenceChallenge,
+  InterrogationOption,
   OfficeUpgradeId,
   SkillXpMap,
   VocabNote,
@@ -47,6 +48,19 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
   onCaseSolved,
 }) => {
   const [solvedChallengeIds, setSolvedChallengeIds] = useState<string[]>([]);
+  const [collectedChallengeIds, setCollectedChallengeIds] = useState<string[]>([]);
+  const [unlockedHqIds, setUnlockedHqIds] = useState<string[]>([]);
+  const [askedOptionIds, setAskedOptionIds] = useState<string[]>([]);
+  const [selectedSuspectId, setSelectedSuspectId] = useState<string>(
+    activeCase.suspects[0]?.id ?? ''
+  );
+  const [activeDialogue, setActiveDialogue] = useState<{
+    suspectId: string;
+    option: InterrogationOption;
+    newlyUnlockedTitle?: string;
+    newlyUnlockedHqTitle?: string;
+  } | null>(null);
+  const [activeTab, setActiveTab] = useState<'interrogate' | 'evidence' | 'verdict'>('interrogate');
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
   const [feedbackMap, setFeedbackMap] = useState<Record<string, 'correct' | 'wrong' | 'shielded'>>({});
   const [mistakeMap, setMistakeMap] = useState<Record<string, boolean>>({});
@@ -67,6 +81,67 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
   const cat = CATEGORY_META[activeCase.category];
   const allCluesFound = solvedChallengeIds.length === activeCase.challenges.length;
   const hasBookshelf = ownedUpgrades.includes('bookshelf');
+  const selectedSuspect =
+    activeCase.suspects.find((s) => s.id === selectedSuspectId) ?? activeCase.suspects[0];
+  const collectedChallenges = activeCase.challenges.filter((c) =>
+    collectedChallengeIds.includes(c.id)
+  );
+  const hqChallenges = activeCase.challenges.filter((c) => c.acquisitionSource === 'hq');
+  const visibleHqChallenges = hqChallenges.filter(
+    (c) => unlockedHqIds.includes(c.id) || collectedChallengeIds.includes(c.id)
+  );
+
+  const handlePlayDialogueAudio = (opt: InterrogationOption) => {
+    const key = `dlg-${opt.id}`;
+    if (speakingId === key) {
+      stopEvidenceAudio();
+      setSpeakingId(null);
+      return;
+    }
+    setSpeakingId(key);
+    const ok = speakEvidenceAudio(opt.responseEnglish, opt.accent ?? 'US', audioRate, () => {
+      setSpeakingId(null);
+    });
+    if (!ok) {
+      setSpeakingId(null);
+    }
+  };
+
+  const handleAskQuestion = (suspectId: string, opt: InterrogationOption) => {
+    playPixelSfx('click', soundEnabled);
+    if (!askedOptionIds.includes(opt.id)) {
+      setAskedOptionIds((prev) => [...prev, opt.id]);
+    }
+
+    let newlyUnlockedTitle: string | undefined;
+    if (opt.unlocksChallengeId && !collectedChallengeIds.includes(opt.unlocksChallengeId)) {
+      setCollectedChallengeIds((prev) => [...prev, opt.unlocksChallengeId!]);
+      newlyUnlockedTitle = activeCase.challenges.find(
+        (c) => c.id === opt.unlocksChallengeId
+      )?.titleThai;
+    }
+
+    let newlyUnlockedHqTitle: string | undefined;
+    if (opt.unlocksHqChallengeId && !unlockedHqIds.includes(opt.unlocksHqChallengeId)) {
+      setUnlockedHqIds((prev) => [...prev, opt.unlocksHqChallengeId!]);
+      newlyUnlockedHqTitle = activeCase.challenges.find(
+        (c) => c.id === opt.unlocksHqChallengeId
+      )?.titleThai;
+    }
+
+    setActiveDialogue({
+      suspectId,
+      option: opt,
+      newlyUnlockedTitle,
+      newlyUnlockedHqTitle,
+    });
+  };
+
+  const handleRequestHqFile = (challengeId: string) => {
+    if (collectedChallengeIds.includes(challengeId)) return;
+    playPixelSfx('correct', soundEnabled);
+    setCollectedChallengeIds((prev) => [...prev, challengeId]);
+  };
 
   const handlePlayAudio = (ch: EvidenceChallenge) => {
     if (!ch.audioScript) return;
@@ -205,203 +280,431 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
         <p className="briefing-body">{activeCase.briefingThai}</p>
       </section>
 
-      {/* Suspects Lineup */}
-      <section className="pixel-panel">
-        <h3 className="section-heading">🕵️‍♂️ รายชื่อผู้ต้องสงสัย (Suspects Lineup)</h3>
-        <div className="suspects-grid">
-          {activeCase.suspects.map((s) => (
-            <div key={s.id} className="suspect-card">
-              <PixelAvatar avatarId={s.avatarId} size={96} />
-              <div className="suspect-info">
-                <div className="suspect-name">{s.name}</div>
-                <div className="suspect-role">{s.role}</div>
-                <p className="suspect-alibi-th">"{s.alibiThai}"</p>
-                <p className="suspect-alibi-en">"{s.alibiEnglish}"</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
+      {/* Phase Navigation Tabs */}
+      <nav className="phase-tabs-bar" aria-label="Investigation Phases">
+        <button
+          type="button"
+          className={`phase-tab-btn ${activeTab === 'interrogate' ? 'phase-tab-active' : ''}`}
+          onClick={() => setActiveTab('interrogate')}
+        >
+          🎙️ 1. ห้องสอบสวน & เบิก HQ ({collectedChallengeIds.length}/{activeCase.challenges.length})
+        </button>
+        <button
+          type="button"
+          className={`phase-tab-btn ${activeTab === 'evidence' ? 'phase-tab-active' : ''}`}
+          onClick={() => setActiveTab('evidence')}
+        >
+          📂 2. โต๊ะตรวจหลักฐาน ({solvedChallengeIds.length}/{collectedChallengeIds.length})
+        </button>
+        <button
+          type="button"
+          className={`phase-tab-btn ${activeTab === 'verdict' ? 'phase-tab-active' : ''}`}
+          onClick={() => setActiveTab('verdict')}
+        >
+          ⚖️ 3. สรุปสำนวน & ชี้ตัวคนร้าย
+        </button>
+      </nav>
 
-      {/* Evidence Challenges */}
-      <section className="challenges-stack">
-        <h3 className="section-heading light-heading">
-          📂 แฟ้มหลักฐาน & ความผิดปกติทางภาษา (Evidence Inspection)
-        </h3>
+      {/* PHASE 1: Interrogation Room & HQ Request Desk */}
+      {activeTab === 'interrogate' && (
+        <section className="pixel-panel">
+          <h3 className="section-heading">
+            🎙️ ห้องสอบปากคำผู้ต้องสงสัย (คลิกเลือกผู้ต้องสงสัยเพื่อซักถามและเก็บหลักฐาน)
+          </h3>
+          <div className="suspects-grid">
+            {activeCase.suspects.map((s) => {
+              const opts = s.interrogationOptions ?? [];
+              const askedCount = opts.filter((o) => askedOptionIds.includes(o.id)).length;
+              const isSelected = selectedSuspect?.id === s.id;
 
-        {activeCase.challenges.map((ch) => {
-          const isSolved = solvedChallengeIds.includes(ch.id);
-          const selected = selectedAnswers[ch.id];
-          const feedback = feedbackMap[ch.id];
-          const skill = SKILL_META[ch.skillFocus];
-          const eliminated = eliminatedMap[ch.id] ?? [];
-
-          return (
-            <div
-              key={ch.id}
-              className={`pixel-panel evidence-card ${isSolved ? 'evidence-solved' : ''}`}
-            >
-              <div className="evidence-header">
-                <span className="evidence-title">
-                  {EVIDENCE_ICON[ch.evidenceType]} {ch.titleThai}
-                </span>
-                <div className="evidence-tags">
-                  {catHintAvailable && !isSolved && (
-                    <button
-                      type="button"
-                      className="pixel-btn pixel-btn-sm pixel-btn-amber"
-                      onClick={() => handleCatHint(ch)}
-                    >
-                      🐈 ใช้คำใบ้น้องแมว
-                    </button>
-                  )}
-                  <span className="skill-tag">{skill.labelThai}</span>
-                  {ch.toeicPart && <span className="part-tag">TOEIC Part {ch.toeicPart}</span>}
-                </div>
-              </div>
-
-              {/* Audio Player for Listening Challenges */}
-              {ch.audioScript && (
-                <div className="audio-player-box">
-                  <div className="audio-controls">
-                    <button
-                      type="button"
-                      className="pixel-btn pixel-btn-amber"
-                      onClick={() => handlePlayAudio(ch)}
-                    >
-                      {speakingId === ch.id ? '⏹️ หยุดเสียง' : `▶️ ฟังเสียง (${ch.accent ?? 'US'} Accent)`}
-                    </button>
-                    <button
-                      type="button"
-                      className="pixel-btn pixel-btn-sm pixel-btn-slate"
-                      onClick={() => setAudioRate((r) => (r === 0.95 ? 0.75 : 0.95))}
-                    >
-                      ความเร็ว: {audioRate === 0.95 ? '1.0x ปกติ' : '0.75x ช้า'}
-                    </button>
-                  </div>
-                  {isSolved && (
-                    <div className="transcript-reveal">
-                      <strong>📝 สคริปต์เสียง (Transcript):</strong> "{ch.audioScript}"
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  className={`suspect-card suspect-card-interactive ${
+                    isSelected ? 'suspect-card-selected' : ''
+                  }`}
+                  onClick={() => {
+                    playPixelSfx('click', soundEnabled);
+                    setSelectedSuspectId(s.id);
+                  }}
+                >
+                  <PixelAvatar avatarId={s.avatarId} size={96} />
+                  <div className="suspect-info">
+                    <div className="suspect-name">{s.name}</div>
+                    <div className="suspect-role">{s.role}</div>
+                    <p className="suspect-alibi-th">"{s.alibiThai}"</p>
+                    <p className="suspect-alibi-en">"{s.alibiEnglish}"</p>
+                    <div className="suspect-ask-count">
+                      💬 ซักถามแล้ว: {askedCount} / {opts.length} คำถาม
                     </div>
-                  )}
-                </div>
-              )}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
 
-              <pre className="evidence-doc-box">{ch.evidenceText}</pre>
+          {/* Active Suspect Interrogation Box */}
+          {selectedSuspect && (
+            <div className="interrogation-box">
+              <div className="interrogation-header">
+                <strong>
+                  🗣️ กำลังสอบปากคำ: {selectedSuspect.name} ({selectedSuspect.role})
+                </strong>
+                <span className="q-tone-badge">
+                  {selectedSuspect.interrogationPromptThai ?? 'เลือกคำถามภาษาอังกฤษด้านล่าง'}
+                </span>
+              </div>
 
-              <p className="challenge-prompt">{ch.promptThai}</p>
-
-              <div className="options-grid">
-                {ch.options.map((opt, idx) => {
-                  const letter = ['A', 'B', 'C', 'D'][idx];
-                  const isChosen = selected === idx;
-                  const isCorrectOption = isSolved && idx === ch.correctIndex;
-                  const isWrongChoice =
-                    !isSolved && (feedback === 'wrong' || feedback === 'shielded') && isChosen;
-                  const isEliminated = eliminated.includes(idx);
-
+              <div className="interrogation-questions-list">
+                {(selectedSuspect.interrogationOptions ?? []).map((opt) => {
+                  const isAsked = askedOptionIds.includes(opt.id);
                   return (
                     <button
-                      key={opt}
+                      key={opt.id}
                       type="button"
-                      disabled={isSolved || isEliminated}
-                      className={`option-btn ${isCorrectOption ? 'opt-correct' : ''} ${
-                        isWrongChoice ? 'opt-wrong' : ''
-                      } ${isEliminated ? 'opt-eliminated' : ''}`}
-                      onClick={() => handleAnswer(ch, idx)}
+                      className={`interrogation-q-btn ${isAsked ? 'interrogation-q-asked' : ''}`}
+                      onClick={() => handleAskQuestion(selectedSuspect.id, opt)}
                     >
-                      <span className="opt-letter">{letter}</span>
-                      <span>{isEliminated ? `${opt} (ตัดออกโดยน้องแมว)` : opt}</span>
+                      <div className="q-tone-row">
+                        <span className="q-tone-badge">โทน: {opt.toneThai}</span>
+                        {opt.isRecommended && (
+                          <span className="q-rec-badge">✨ คำถามเหมาะกับบริบท</span>
+                        )}
+                        {isAsked && <span className="q-asked-badge">✓ ถามแล้ว</span>}
+                      </div>
+                      <span>{opt.questionEnglish}</span>
                     </button>
                   );
                 })}
               </div>
 
-              {feedback === 'shielded' && !isSolved && (
-                <div className="feedback-banner feedback-shield">
-                  ☕ <strong>กาแฟช่วยชีวิต!</strong> เครื่องชงกาแฟดูดซับความผิดพลาดให้ฟรี 1 ครั้ง/วัน — คุณยังได้โบนัส First-Try (+40 Skill EXP) อยู่ถ้าตอบถูกในครั้งถัดไป!
-                </div>
-              )}
-
-              {feedback === 'wrong' && !isSolved && (
-                <div className="feedback-banner feedback-wrong">
-                  ❌ ยังไม่ถูกต้อง! ลองสังเกตคำรอบข้างหรือฟังเสียงใหม่อีกครั้งครับ
-                </div>
-              )}
-
-              {isSolved && (
-                <div className="feedback-banner feedback-correct">
-                  <div className="clue-unlocked-line">
-                    🔓 <strong>เบาะแสที่ปลดล็อก:</strong> {ch.clueUnlockedThai}{' '}
-                    <span className="skill-gain-badge">
-                      (+{!mistakeMap[ch.id] ? '40 First-Try!' : '25'} {skill.shortTag} EXP)
-                    </span>
+              {/* Suspect Dialogue Response */}
+              {activeDialogue && activeDialogue.suspectId === selectedSuspect.id && (
+                <div className="dialogue-response-box">
+                  <div className="dialogue-speaker-row">
+                    <strong>💬 คำให้การของ {selectedSuspect.name}:</strong>
+                    <button
+                      type="button"
+                      className="pixel-btn pixel-btn-sm pixel-btn-amber"
+                      onClick={() => handlePlayDialogueAudio(activeDialogue.option)}
+                    >
+                      {speakingId === `dlg-${activeDialogue.option.id}`
+                        ? '⏹️ หยุดเสียง'
+                        : `🔊 ฟังเสียง (${activeDialogue.option.accent ?? 'US'})`}
+                    </button>
                   </div>
-                  <div className="thai-explain-line">
-                    💡 <strong>คำอธิบายภาษาอังกฤษ:</strong> {ch.thaiExplanation}
-                  </div>
-                  <div className="vocab-inline-row">
-                    {ch.vocabNotes.map((v) => (
-                      <span key={v.word} className="vocab-chip">
-                        <strong>{v.word}</strong> ({v.pos}): {v.meaningThai}
+                  <p className="dialogue-en">"{activeDialogue.option.responseEnglish}"</p>
+                  <p className="dialogue-th">({activeDialogue.option.responseThai})</p>
+
+                  {activeDialogue.newlyUnlockedTitle && (
+                    <div className="unlock-toast">
+                      <span>
+                        📥 เก็บหลักฐานเข้าแฟ้มแล้ว: <strong>{activeDialogue.newlyUnlockedTitle}</strong>
                       </span>
-                    ))}
-                  </div>
+                      <button
+                        type="button"
+                        className="pixel-btn pixel-btn-sm pixel-btn-green"
+                        onClick={() => setActiveTab('evidence')}
+                      >
+                        ไปตรวจหลักฐาน →
+                      </button>
+                    </div>
+                  )}
+
+                  {activeDialogue.newlyUnlockedHqTitle && (
+                    <div className="unlock-toast unlock-toast-hq">
+                      <span>
+                        🏛️ ได้เบาะแสใหม่! ปลดล็อกคำขอเบิกไฟล์จาก HQ:{' '}
+                        <strong>{activeDialogue.newlyUnlockedHqTitle}</strong> (กดเบิกด้านล่าง)
+                      </span>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
-          );
-        })}
-      </section>
+          )}
 
-      {/* Final Verdict / Accusation */}
-      <section className="pixel-panel verdict-panel">
-        <h3 className="section-heading">⚖️ สรุปสำนวน & ชี้ตัวคนร้าย (Final Deduction)</h3>
-        {!allCluesFound && (
-          <p className="warning-note">
-            ⚠️ แนะนำให้ไขหลักฐานให้ครบทั้ง {activeCase.challenges.length} ชิ้นก่อนชี้ตัวคนร้าย เพื่อความแม่นยำครับ!
-          </p>
-        )}
-
-        <div className="accuse-buttons-row">
-          {activeCase.suspects.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              disabled={verdictResult === 'won'}
-              className={`pixel-btn accuse-btn ${
-                accusedSuspectId === s.id && verdictResult === 'won'
-                  ? 'pixel-btn-green'
-                  : accusedSuspectId === s.id && verdictResult === 'lost'
-                  ? 'pixel-btn-red'
-                  : 'pixel-btn-primary'
-              }`}
-              onClick={() => handleAccuse(s.id)}
-            >
-              👉 ชี้ตัว: {s.name}
-            </button>
-          ))}
-        </div>
-
-        {verdictResult === 'lost' && (
-          <div className="feedback-banner feedback-wrong">
-            🚨 ยังไม่ใช่คนร้ายตัวจริง! ลองอ่านเบาะแสที่ปลดล็อกได้อีกครั้งแล้วเลือกใหม่ครับ
-          </div>
-        )}
-
-        {verdictResult === 'won' && (
-          <div className="verdict-win-box">
-            <h4>🎉 ปิดคดีสำเร็จ! จับกุมคนร้ายได้ถูกต้อง!</h4>
-            <p>{activeCase.verdictSummaryThai}</p>
-            <div className="reward-summary">
-              ได้รับรางวัล: 💵 +${activeCase.rewardCash.toLocaleString()} | ⭐ +{activeCase.rewardXp} XP
+          {/* Police HQ Evidence Request Desk */}
+          <div className="hq-desk-panel">
+            <div className="interrogation-header">
+              <strong>🏛️ โต๊ะขอเบิกหลักฐานจากกรมตำรวจ (Police HQ Requests)</strong>
+              <span className="q-tone-badge">
+                ปลดล็อกแล้ว {visibleHqChallenges.length} / {hqChallenges.length} รายการ
+              </span>
             </div>
-            <button type="button" className="pixel-btn pixel-btn-amber" onClick={onBackToBoard}>
-              📌 กลับไปที่กระดานคดี
-            </button>
+
+            {visibleHqChallenges.length === 0 ? (
+              <p className="dialogue-th" style={{ margin: 0 }}>
+                ยังไม่มีรายการเบิกจาก HQ — ลองสอบปากคำผู้ต้องสงสัยให้พูดถึงระบบ/รายงาน/กล้องวงจรปิดก่อนครับ
+              </p>
+            ) : (
+              <div className="hq-requests-list">
+                {visibleHqChallenges.map((hqCh) => {
+                  const isCollected = collectedChallengeIds.includes(hqCh.id);
+                  return (
+                    <div key={hqCh.id} className="hq-request-row">
+                      <div>
+                        <strong>
+                          {EVIDENCE_ICON[hqCh.evidenceType]} {hqCh.titleThai}
+                        </strong>
+                        <div className="dialogue-th" style={{ margin: 0, fontSize: '0.82rem' }}>
+                          {hqCh.acquisitionLabelThai ?? '🏛️ ไฟล์จากกรมตำรวจ (HQ)'}
+                        </div>
+                      </div>
+                      {isCollected ? (
+                        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                          <span className="hq-approved-stamp">APPROVED ✓</span>
+                          <button
+                            type="button"
+                            className="pixel-btn pixel-btn-sm pixel-btn-slate"
+                            onClick={() => setActiveTab('evidence')}
+                          >
+                            เปิดตรวจ →
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          className="pixel-btn pixel-btn-sm pixel-btn-amber"
+                          onClick={() => handleRequestHqFile(hqCh.id)}
+                        >
+                          🏛️ กดเบิกไฟล์จาก HQ
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
-        )}
-      </section>
+        </section>
+      )}
+
+      {/* PHASE 2: Evidence Locker & Challenges */}
+      {activeTab === 'evidence' && (
+        <section className="challenges-stack">
+          <h3 className="section-heading light-heading">
+            📂 โต๊ะตรวจหลักฐาน & ความผิดปกติทางภาษา (เก็บแล้ว {collectedChallenges.length}/
+            {activeCase.challenges.length} ชิ้น)
+          </h3>
+
+          {collectedChallenges.length === 0 ? (
+            <div className="pixel-panel empty-locker-panel">
+              <p>
+                📭 ตอนนี้ยังไม่มีหลักฐานบนโต๊ะตรวจ — ต้องไปสอบปากคำผู้ต้องสงสัยเพื่อเก็บหลักฐานก่อนครับ!
+              </p>
+              <button
+                type="button"
+                className="pixel-btn pixel-btn-amber"
+                onClick={() => setActiveTab('interrogate')}
+              >
+                🎙️ ไปที่ห้องสอบสวน
+              </button>
+            </div>
+          ) : (
+            collectedChallenges.map((ch) => {
+              const isSolved = solvedChallengeIds.includes(ch.id);
+              const selected = selectedAnswers[ch.id];
+              const feedback = feedbackMap[ch.id];
+              const skill = SKILL_META[ch.skillFocus];
+              const eliminated = eliminatedMap[ch.id] ?? [];
+
+              return (
+                <div
+                  key={ch.id}
+                  className={`pixel-panel evidence-card ${isSolved ? 'evidence-solved' : ''}`}
+                >
+                  <div className="evidence-header">
+                    <span className="evidence-title">
+                      {EVIDENCE_ICON[ch.evidenceType]} {ch.titleThai}
+                    </span>
+                    <div className="evidence-tags">
+                      {ch.acquisitionLabelThai && (
+                        <span className="acquisition-badge">{ch.acquisitionLabelThai}</span>
+                      )}
+                      {catHintAvailable && !isSolved && (
+                        <button
+                          type="button"
+                          className="pixel-btn pixel-btn-sm pixel-btn-amber"
+                          onClick={() => handleCatHint(ch)}
+                        >
+                          🐈 ใช้คำใบ้น้องแมว
+                        </button>
+                      )}
+                      <span className="skill-tag">{skill.labelThai}</span>
+                      {ch.toeicPart && <span className="part-tag">TOEIC Part {ch.toeicPart}</span>}
+                    </div>
+                  </div>
+
+                  {/* Audio Player for Listening Challenges */}
+                  {ch.audioScript && (
+                    <div className="audio-player-box">
+                      <div className="audio-controls">
+                        <button
+                          type="button"
+                          className="pixel-btn pixel-btn-amber"
+                          onClick={() => handlePlayAudio(ch)}
+                        >
+                          {speakingId === ch.id
+                            ? '⏹️ หยุดเสียง'
+                            : `▶️ ฟังเสียง (${ch.accent ?? 'US'} Accent)`}
+                        </button>
+                        <button
+                          type="button"
+                          className="pixel-btn pixel-btn-sm pixel-btn-slate"
+                          onClick={() => setAudioRate((r) => (r === 0.95 ? 0.75 : 0.95))}
+                        >
+                          ความเร็ว: {audioRate === 0.95 ? '1.0x ปกติ' : '0.75x ช้า'}
+                        </button>
+                      </div>
+                      {isSolved && (
+                        <div className="transcript-reveal">
+                          <strong>📝 สคริปต์เสียง (Transcript):</strong> "{ch.audioScript}"
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  <pre className="evidence-doc-box">{ch.evidenceText}</pre>
+
+                  <p className="challenge-prompt">{ch.promptThai}</p>
+
+                  <div className="options-grid">
+                    {ch.options.map((opt, idx) => {
+                      const letter = ['A', 'B', 'C', 'D'][idx];
+                      const isChosen = selected === idx;
+                      const isCorrectOption = isSolved && idx === ch.correctIndex;
+                      const isWrongChoice =
+                        !isSolved && (feedback === 'wrong' || feedback === 'shielded') && isChosen;
+                      const isEliminated = eliminated.includes(idx);
+
+                      return (
+                        <button
+                          key={opt}
+                          type="button"
+                          disabled={isSolved || isEliminated}
+                          className={`option-btn ${isCorrectOption ? 'opt-correct' : ''} ${
+                            isWrongChoice ? 'opt-wrong' : ''
+                          } ${isEliminated ? 'opt-eliminated' : ''}`}
+                          onClick={() => handleAnswer(ch, idx)}
+                        >
+                          <span className="opt-letter">{letter}</span>
+                          <span>{isEliminated ? `${opt} (ตัดออกโดยน้องแมว)` : opt}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {feedback === 'shielded' && !isSolved && (
+                    <div className="feedback-banner feedback-shield">
+                      ☕ <strong>กาแฟช่วยชีวิต!</strong> เครื่องชงกาแฟดูดซับความผิดพลาดให้ฟรี 1 ครั้ง/วัน —
+                      คุณยังได้โบนัส First-Try (+40 Skill EXP) อยู่ถ้าตอบถูกในครั้งถัดไป!
+                    </div>
+                  )}
+
+                  {feedback === 'wrong' && !isSolved && (
+                    <div className="feedback-banner feedback-wrong">
+                      ❌ ยังไม่ถูกต้อง! ลองสังเกตคำรอบข้างหรือฟังเสียงใหม่อีกครั้งครับ
+                    </div>
+                  )}
+
+                  {isSolved && (
+                    <div className="feedback-banner feedback-correct">
+                      <div className="clue-unlocked-line">
+                        🔓 <strong>เบาะแสที่ปลดล็อก:</strong> {ch.clueUnlockedThai}{' '}
+                        <span className="skill-gain-badge">
+                          (+{!mistakeMap[ch.id] ? '40 First-Try!' : '25'} {skill.shortTag} EXP)
+                        </span>
+                      </div>
+                      <div className="thai-explain-line">
+                        💡 <strong>คำอธิบายภาษาอังกฤษ:</strong> {ch.thaiExplanation}
+                      </div>
+                      <div className="vocab-inline-row">
+                        {ch.vocabNotes.map((v) => (
+                          <span key={v.word} className="vocab-chip">
+                            <strong>{v.word}</strong> ({v.pos}): {v.meaningThai}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          )}
+
+          {collectedChallenges.length > 0 &&
+            collectedChallenges.length < activeCase.challenges.length && (
+              <div className="pixel-panel" style={{ textAlign: 'center' }}>
+                <p style={{ marginTop: 0 }}>
+                  💡 ยังมีหลักฐานที่ยังไม่ได้เก็บอีก{' '}
+                  {activeCase.challenges.length - collectedChallenges.length} ชิ้น
+                  — กลับไปสอบปากคำผู้ต้องสงสัยหรือเบิกไฟล์ HQ เพิ่มได้ครับ
+                </p>
+                <button
+                  type="button"
+                  className="pixel-btn pixel-btn-amber"
+                  onClick={() => setActiveTab('interrogate')}
+                >
+                  🎙️ กลับไปห้องสอบสวน
+                </button>
+              </div>
+            )}
+        </section>
+      )}
+
+      {/* PHASE 3: Final Verdict / Accusation */}
+      {activeTab === 'verdict' && (
+        <section className="pixel-panel verdict-panel">
+          <h3 className="section-heading">⚖️ สรุปสำนวน & ชี้ตัวคนร้าย (Final Deduction)</h3>
+          {!allCluesFound && (
+            <p className="warning-note">
+              ⚠️ แนะนำให้เก็บและไขหลักฐานให้ครบทั้ง {activeCase.challenges.length} ชิ้นก่อนชี้ตัวคนร้าย
+              เพื่อความแม่นยำครับ!
+            </p>
+          )}
+
+          <div className="accuse-buttons-row">
+            {activeCase.suspects.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                disabled={verdictResult === 'won'}
+                className={`pixel-btn accuse-btn ${
+                  accusedSuspectId === s.id && verdictResult === 'won'
+                    ? 'pixel-btn-green'
+                    : accusedSuspectId === s.id && verdictResult === 'lost'
+                    ? 'pixel-btn-red'
+                    : 'pixel-btn-primary'
+                }`}
+                onClick={() => handleAccuse(s.id)}
+              >
+                👉 ชี้ตัว: {s.name}
+              </button>
+            ))}
+          </div>
+
+          {verdictResult === 'lost' && (
+            <div className="feedback-banner feedback-wrong">
+              🚨 ยังไม่ใช่คนร้ายตัวจริง! ลองอ่านเบาะแสที่ปลดล็อกได้อีกครั้งแล้วเลือกใหม่ครับ
+            </div>
+          )}
+
+          {verdictResult === 'won' && (
+            <div className="verdict-win-box">
+              <h4>🎉 ปิดคดีสำเร็จ! จับกุมคนร้ายได้ถูกต้อง!</h4>
+              <p>{activeCase.verdictSummaryThai}</p>
+              <div className="reward-summary">
+                ได้รับรางวัล: 💵 +${activeCase.rewardCash.toLocaleString()} | ⭐ +{activeCase.rewardXp} XP
+              </div>
+              <button type="button" className="pixel-btn pixel-btn-amber" onClick={onBackToBoard}>
+                📌 กลับไปที่กระดานคดี
+              </button>
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 };

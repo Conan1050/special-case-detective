@@ -60,6 +60,18 @@ export interface DetectiveRank {
   cashBonusPercent: number;
 }
 
+export interface InterrogationOption {
+  id: string;
+  questionEnglish: string;
+  toneThai: string;
+  isRecommended?: boolean;
+  responseEnglish: string;
+  responseThai: string;
+  accent?: AccentType;
+  unlocksChallengeId?: string;
+  unlocksHqChallengeId?: string;
+}
+
 export interface Suspect {
   id: string;
   name: string;
@@ -67,6 +79,8 @@ export interface Suspect {
   avatarId: PixelAvatarId;
   alibiThai: string;
   alibiEnglish: string;
+  interrogationPromptThai?: string;
+  interrogationOptions?: InterrogationOption[];
 }
 
 export interface VocabNote {
@@ -90,6 +104,8 @@ export interface EvidenceChallenge {
   thaiExplanation: string;
   vocabNotes: VocabNote[];
   clueUnlockedThai: string;
+  acquisitionSource?: 'suspect' | 'hq';
+  acquisitionLabelThai?: string;
 }
 
 export interface DetectiveCase {
