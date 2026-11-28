@@ -273,7 +273,7 @@ body {
 
 .case-cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 18px;
 }
 
@@ -421,7 +421,7 @@ body {
 
 .suspects-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   gap: 14px;
 }
 
@@ -1389,4 +1389,61 @@ body {
   border: 2px solid #450a0a;
   display: inline-block;
   margin-right: 4px;
+}
+
+/* Mobile Responsive Polish (<= 640px) */
+@media (max-width: 640px) {
+  .game-shell {
+    padding: 10px;
+    gap: 12px;
+  }
+
+  .pixel-scene-banner {
+    height: 84px;
+  }
+
+  .title-sticky-note {
+    top: 8px;
+    right: 8px;
+    padding: 4px 8px;
+    font-size: 0.76rem;
+  }
+
+  .title-avatar-wrap {
+    margin-top: -36px;
+  }
+
+  .title-play-btn {
+    min-width: 0;
+    width: 100%;
+    max-width: 320px;
+    font-size: 0.96rem;
+    padding: 10px 16px;
+  }
+
+  .hud-stats {
+    gap: 6px;
+  }
+
+  .stat-box {
+    font-size: 0.8rem;
+    padding: 4px 8px;
+  }
+
+  .corkboard {
+    padding: 12px;
+    border-width: 6px;
+  }
+
+  .suspect-card {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .phase-tab-btn {
+    min-width: 100%;
+    padding: 8px 10px;
+    font-size: 0.88rem;
+  }
 }
