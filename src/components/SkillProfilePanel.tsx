@@ -2,6 +2,7 @@ import React from 'react';
 import { SKILL_META } from '../data/cases';
 import { getRankInfo, getSkillLevelInfo } from '../data/officeUpgrades';
 import type { EnglishSkillFocus, SkillXpMap } from '../types/game';
+import { PixelIcon } from './PixelIcon';
 
 interface SkillProfilePanelProps {
   totalXp: number;
@@ -30,7 +31,9 @@ export const SkillProfilePanel: React.FC<SkillProfilePanelProps> = ({
   return (
     <div className="pixel-panel drawer-panel">
       <div className="panel-header-row">
-        <h3>📊 แฟ้มประวัตินักสืบ & ทักษะภาษาอังกฤษ 5 สาย</h3>
+        <h3>
+          <PixelIcon name="analytics" size={20} /> แฟ้มประวัตินักสืบ & ทักษะภาษาอังกฤษ 5 สาย
+        </h3>
         <button type="button" className="pixel-btn pixel-btn-sm pixel-btn-slate" onClick={onClose}>
           ปิด
         </button>
@@ -41,7 +44,7 @@ export const SkillProfilePanel: React.FC<SkillProfilePanelProps> = ({
         <div className="rank-card-top">
           <div>
             <div className="rank-badge-title">
-              🎖️ Lv.{current.level} {current.title} ({current.titleThai})
+              <PixelIcon name="military_tech" size={20} /> Lv.{current.level} {current.title} ({current.titleThai})
             </div>
             <div className="rank-perks-line">
               ปลดล็อกคดีสูงสุด: {'★'.repeat(current.maxDifficulty)} | โบนัสค่าจ้าง: +{current.cashBonusPercent}%

@@ -1,6 +1,7 @@
 import React from 'react';
 import { OFFICE_UPGRADES } from '../data/officeUpgrades';
 import type { OfficeUpgrade, OfficeUpgradeId } from '../types/game';
+import { PixelIcon } from './PixelIcon';
 
 interface OfficeShopPanelProps {
   cash: number;
@@ -18,7 +19,9 @@ export const OfficeShopPanel: React.FC<OfficeShopPanelProps> = ({
   return (
     <div className="pixel-panel drawer-panel">
       <div className="panel-header-row">
-        <h3>🛋️ ร้านแต่งสำนักงานนักสืบ (Cozy Pixel Office Shop)</h3>
+        <h3>
+          <PixelIcon name="storefront" size={20} /> ร้านแต่งสำนักงานนักสืบ (Cozy Pixel Office Shop)
+        </h3>
         <button type="button" className="pixel-btn pixel-btn-sm pixel-btn-slate" onClick={onClose}>
           ปิด
         </button>
@@ -35,10 +38,14 @@ export const OfficeShopPanel: React.FC<OfficeShopPanelProps> = ({
           return (
             <div key={u.id} className={`shop-card ${isOwned ? 'shop-owned' : ''}`}>
               <div className="shop-card-head">
-                <span className="shop-icon">{u.icon}</span>
+                <span className="shop-icon">
+                  <PixelIcon name={u.icon} size={28} />
+                </span>
                 <div>
                   <div className="shop-name">{u.nameThai}</div>
-                  <div className="shop-price">💵 ${u.price.toLocaleString()}</div>
+                  <div className="shop-price">
+                    <PixelIcon name="payments" size={16} /> ${u.price.toLocaleString()}
+                  </div>
                 </div>
               </div>
               <p className="shop-perk">{u.perkThai}</p>
@@ -50,11 +57,19 @@ export const OfficeShopPanel: React.FC<OfficeShopPanelProps> = ({
                 }`}
                 onClick={() => onBuyUpgrade(u)}
               >
-                {isOwned
-                  ? '✅ ติดตั้งในออฟฟิศแล้ว'
-                  : canAfford
-                  ? `🛒 ซื้อติดตั้ง ($${u.price})`
-                  : `🔒 เงินไม่พอ (ขาด $${u.price - cash})`}
+                {isOwned ? (
+                  <>
+                    <PixelIcon name="check_circle" size={16} /> ติดตั้งในออฟฟิศแล้ว
+                  </>
+                ) : canAfford ? (
+                  <>
+                    <PixelIcon name="shopping_cart" size={16} /> ซื้อติดตั้ง (${u.price})
+                  </>
+                ) : (
+                  <>
+                    <PixelIcon name="lock" size={16} /> เงินไม่พอ (ขาด ${u.price - cash})
+                  </>
+                )}
               </button>
             </div>
           );

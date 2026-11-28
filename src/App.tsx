@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { CaseBoard, type BoardDrawerTab } from './components/CaseBoard';
 import { InvestigationView } from './components/InvestigationView';
 import { PixelAvatar } from './components/PixelAvatar';
+import { PixelIcon } from './components/PixelIcon';
 import { PixelSceneBanner } from './components/PixelSceneBanner';
 import { ALL_CASES, pickDailyBoardCases } from './data/cases';
 import { getRankInfo } from './data/officeUpgrades';
@@ -173,17 +174,23 @@ export function App() {
             <div>
               <h1 className="game-title">SPECIAL CASE DETECTIVE</h1>
               <div className="rank-label">
-                🎖️ Lv.{currentRank.level} {currentRank.title} ({currentRank.titleThai})
+                <PixelIcon name="military_tech" size={18} /> Lv.{currentRank.level} {currentRank.title} ({currentRank.titleThai})
               </div>
             </div>
           </div>
 
           <div className="hud-stats">
-            <div className="stat-box">📅 DAY {progress.day}</div>
-            <div className="stat-box">💵 ${progress.cash.toLocaleString()}</div>
-            <div className="stat-box">⭐ {progress.xp} XP</div>
             <div className="stat-box">
-              📁 ปิดคดี {progress.solvedCaseIds.length}/{ALL_CASES.length}
+              <PixelIcon name="calendar_today" size={16} /> DAY {progress.day}
+            </div>
+            <div className="stat-box">
+              <PixelIcon name="payments" size={16} /> ${progress.cash.toLocaleString()}
+            </div>
+            <div className="stat-box">
+              <PixelIcon name="star" size={16} filled /> {progress.xp} XP
+            </div>
+            <div className="stat-box">
+              <PixelIcon name="folder_open" size={16} /> ปิดคดี {progress.solvedCaseIds.length}/{ALL_CASES.length}
             </div>
             <button
               type="button"
@@ -192,7 +199,8 @@ export function App() {
                 setProgress((prev) => ({ ...prev, soundEnabled: !prev.soundEnabled }))
               }
             >
-              {progress.soundEnabled ? '🔊 SFX ON' : '🔇 SFX OFF'}
+              <PixelIcon name={progress.soundEnabled ? 'volume_up' : 'volume_off'} size={16} />
+              {progress.soundEnabled ? 'SFX ON' : 'SFX OFF'}
             </button>
             <a
               href="https://forms.gle/GXVcAmDJSSZT7xPc8"
@@ -201,7 +209,7 @@ export function App() {
               className="pixel-btn pixel-btn-sm pixel-btn-amber"
               style={{ textDecoration: 'none' }}
             >
-              💬 ส่ง Feedback
+              <PixelIcon name="feedback" size={16} /> ส่ง Feedback
             </a>
           </div>
         </div>

@@ -10,6 +10,7 @@ import type {
 } from '../types/game';
 import { playPixelSfx, speakEvidenceAudio, stopEvidenceAudio } from '../utils/audio';
 import { PixelAvatar } from './PixelAvatar';
+import { PixelIcon } from './PixelIcon';
 
 interface InvestigationViewProps {
   activeCase: DetectiveCase;
@@ -28,12 +29,12 @@ interface InvestigationViewProps {
 }
 
 const EVIDENCE_ICON: Record<EvidenceChallenge['evidenceType'], string> = {
-  email: '📧',
-  voicemail: '🎙️',
-  document: '📄',
-  chat_log: '💬',
-  forensic_note: '🔬',
-  customs_form: '🛃',
+  email: 'mail',
+  voicemail: 'mic',
+  document: 'description',
+  chat_log: 'chat',
+  forensic_note: 'biotech',
+  customs_form: 'local_shipping',
 };
 
 export const InvestigationView: React.FC<InvestigationViewProps> = ({
@@ -240,7 +241,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
             onBackToBoard();
           }}
         >
-          ← กลับกระดานคดี
+          <PixelIcon name="arrow_back" size={16} /> กลับกระดานคดี
         </button>
 
         <div className="topbar-right-pills">
@@ -250,11 +251,12 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
               className="pixel-btn pixel-btn-amber pixel-btn-sm"
               onClick={() => setShowGrammarGuide((s) => !s)}
             >
-              📚 {showGrammarGuide ? 'ซ่อนคู่มือไวยากรณ์' : 'เปิดคู่มือไวยากรณ์ย่อ'}
+              <PixelIcon name="menu_book" size={16} />
+              {showGrammarGuide ? 'ซ่อนคู่มือไวยากรณ์' : 'เปิดคู่มือไวยากรณ์ย่อ'}
             </button>
           )}
           <div className="clue-progress-pill">
-            🔍 หลักฐานที่ไขแล้ว: {solvedChallengeIds.length} / {activeCase.challenges.length}
+            <PixelIcon name="search" size={16} /> หลักฐานที่ไขแล้ว: {solvedChallengeIds.length} / {activeCase.challenges.length}
           </div>
         </div>
       </div>
@@ -262,7 +264,9 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
       {/* Bookshelf Perk: Quick Grammar Guide */}
       {hasBookshelf && showGrammarGuide && (
         <div className="pixel-panel grammar-guide-panel">
-          <h4>📚 คู่มือไวยากรณ์ย่อนักสืบ (จากชั้นหนังสือสำนักงาน)</h4>
+          <h4>
+            <PixelIcon name="menu_book" size={18} /> คู่มือไวยากรณ์ย่อนักสืบ (จากชั้นหนังสือสำนักงาน)
+          </h4>
           <ul>
             <li>
               <strong>Adverb (-ly):</strong> ขยาย Verb, Adj หรือทั้งประโยค (เช่น <em>verify immediately</em>, <em>chemically identical</em>)
@@ -290,7 +294,9 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
         </div>
         <h2 className="case-title-lg">{activeCase.titleThai}</h2>
         <div className="case-title-en">{activeCase.titleEnglish}</div>
-        <p className="scene-loc">📍 สถานที่เกิดเหตุ: {activeCase.sceneLocation}</p>
+        <p className="scene-loc">
+          <PixelIcon name="location_on" size={16} /> สถานที่เกิดเหตุ: {activeCase.sceneLocation}
+        </p>
         <p className="briefing-body">{activeCase.briefingThai}</p>
       </section>
 
@@ -301,21 +307,21 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
           className={`phase-tab-btn ${activeTab === 'interrogate' ? 'phase-tab-active' : ''}`}
           onClick={() => setActiveTab('interrogate')}
         >
-          🎙️ 1. ห้องสอบสวน & เบิก HQ ({collectedChallengeIds.length}/{activeCase.challenges.length})
+          <PixelIcon name="record_voice_over" size={16} /> 1. ห้องสอบสวน & เบิก HQ ({collectedChallengeIds.length}/{activeCase.challenges.length})
         </button>
         <button
           type="button"
           className={`phase-tab-btn ${activeTab === 'evidence' ? 'phase-tab-active' : ''}`}
           onClick={() => setActiveTab('evidence')}
         >
-          📂 2. โต๊ะตรวจหลักฐาน ({solvedChallengeIds.length}/{collectedChallengeIds.length})
+          <PixelIcon name="folder_open" size={16} /> 2. โต๊ะตรวจหลักฐาน ({solvedChallengeIds.length}/{collectedChallengeIds.length})
         </button>
         <button
           type="button"
           className={`phase-tab-btn ${activeTab === 'verdict' ? 'phase-tab-active' : ''}`}
           onClick={() => setActiveTab('verdict')}
         >
-          ⚖️ 3. สรุปสำนวน & ชี้ตัวคนร้าย
+          <PixelIcon name="gavel" size={16} /> 3. สรุปสำนวน & ชี้ตัวคนร้าย
         </button>
       </nav>
 
@@ -323,7 +329,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
       {activeTab === 'interrogate' && (
         <section className="pixel-panel">
           <h3 className="section-heading">
-            🎙️ ห้องสอบปากคำผู้ต้องสงสัย (คลิกเลือกผู้ต้องสงสัยเพื่อซักถามและเก็บหลักฐาน)
+            <PixelIcon name="record_voice_over" size={18} /> ห้องสอบปากคำผู้ต้องสงสัย (คลิกเลือกผู้ต้องสงสัยเพื่อซักถามและเก็บหลักฐาน)
           </h3>
           <div className="suspects-grid">
             {activeCase.suspects.map((s) => {
@@ -350,7 +356,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                     <p className="suspect-alibi-th">"{s.alibiThai}"</p>
                     <p className="suspect-alibi-en">"{s.alibiEnglish}"</p>
                     <div className="suspect-ask-count">
-                      💬 ซักถามแล้ว: {askedCount} / {opts.length} คำถาม
+                      <PixelIcon name="chat" size={14} /> ซักถามแล้ว: {askedCount} / {opts.length} คำถาม
                     </div>
                   </div>
                 </button>
@@ -363,7 +369,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
             <div className="interrogation-box">
               <div className="interrogation-header">
                 <strong>
-                  🗣️ กำลังสอบปากคำ: {selectedSuspect.name} ({selectedSuspect.role})
+                  <PixelIcon name="record_voice_over" size={16} /> กำลังสอบปากคำ: {selectedSuspect.name} ({selectedSuspect.role})
                 </strong>
                 <span className="q-tone-badge">
                   {selectedSuspect.interrogationPromptThai ?? 'เลือกคำถามภาษาอังกฤษด้านล่าง'}
@@ -382,7 +388,11 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                     >
                       <div className="q-tone-row" style={{ width: '100%', justifyContent: 'space-between' }}>
                         <span>{opt.questionEnglish}</span>
-                        {isAsked && <span className="q-asked-badge">✓ ถามแล้ว</span>}
+                        {isAsked && (
+                          <span className="q-asked-badge">
+                            <PixelIcon name="check" size={14} /> ถามแล้ว
+                          </span>
+                        )}
                       </div>
                     </button>
                   );
@@ -393,23 +403,30 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
               {activeDialogue && activeDialogue.suspectId === selectedSuspect.id && (
                 <div className="dialogue-response-box">
                   <div className="dialogue-speaker-row">
-                    <strong>💬 คำให้การของ {selectedSuspect.name}:</strong>
+                    <strong>
+                      <PixelIcon name="chat_bubble" size={16} /> คำให้การของ {selectedSuspect.name}:
+                    </strong>
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                       <button
                         type="button"
                         className="pixel-btn pixel-btn-sm pixel-btn-slate"
                         onClick={() => setShowDialogueThai((prev) => !prev)}
                       >
-                        {showDialogueThai ? '🙈 ซ่อนคำแปล' : '📖 แปลไทย'}
+                        <PixelIcon name={showDialogueThai ? 'visibility_off' : 'translate'} size={15} />
+                        {showDialogueThai ? 'ซ่อนคำแปล' : 'แปลไทย'}
                       </button>
                       <button
                         type="button"
                         className="pixel-btn pixel-btn-sm pixel-btn-amber"
                         onClick={() => handlePlayDialogueAudio(activeDialogue.option)}
                       >
+                        <PixelIcon
+                          name={speakingId === `dlg-${activeDialogue.option.id}` ? 'stop' : 'volume_up'}
+                          size={15}
+                        />
                         {speakingId === `dlg-${activeDialogue.option.id}`
-                          ? '⏹️ หยุดเสียง'
-                          : `🔊 ฟังเสียง (${activeDialogue.option.accent ?? 'US'})`}
+                          ? 'หยุดเสียง'
+                          : `ฟังเสียง (${activeDialogue.option.accent ?? 'US'})`}
                       </button>
                     </div>
                   </div>
@@ -421,7 +438,8 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                   {activeDialogue.newlyUnlockedTitle && (
                     <div className="unlock-toast">
                       <span>
-                        📥 เก็บหลักฐานเข้าแฟ้มแล้ว: <strong>{activeDialogue.newlyUnlockedTitle}</strong>
+                        <PixelIcon name="inventory_2" size={16} /> เก็บหลักฐานเข้าแฟ้มแล้ว:{' '}
+                        <strong>{activeDialogue.newlyUnlockedTitle}</strong>
                       </span>
                       <button
                         type="button"
@@ -436,7 +454,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                   {activeDialogue.newlyUnlockedHqTitle && (
                     <div className="unlock-toast unlock-toast-hq">
                       <span>
-                        🏛️ ได้เบาะแสใหม่! ปลดล็อกคำขอเบิกไฟล์จาก HQ:{' '}
+                        <PixelIcon name="account_balance" size={16} /> ได้เบาะแสใหม่! ปลดล็อกคำขอเบิกไฟล์จาก HQ:{' '}
                         <strong>{activeDialogue.newlyUnlockedHqTitle}</strong> (กดเบิกด้านล่าง)
                       </span>
                     </div>
@@ -449,7 +467,9 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
           {/* Police HQ Evidence Request Desk */}
           <div className="hq-desk-panel">
             <div className="interrogation-header">
-              <strong>🏛️ โต๊ะขอเบิกหลักฐานจากกรมตำรวจ (Police HQ Requests)</strong>
+              <strong>
+                <PixelIcon name="account_balance" size={16} /> โต๊ะขอเบิกหลักฐานจากกรมตำรวจ (Police HQ Requests)
+              </strong>
               <span className="q-tone-badge">
                 ปลดล็อกแล้ว {visibleHqChallenges.length} / {hqChallenges.length} รายการ
               </span>
@@ -467,15 +487,18 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                     <div key={hqCh.id} className="hq-request-row">
                       <div>
                         <strong>
-                          {EVIDENCE_ICON[hqCh.evidenceType]} {hqCh.titleThai}
+                          <PixelIcon name={EVIDENCE_ICON[hqCh.evidenceType]} size={16} /> {hqCh.titleThai}
                         </strong>
                         <div className="dialogue-th" style={{ margin: 0, fontSize: '0.82rem' }}>
-                          {hqCh.acquisitionLabelThai ?? '🏛️ ไฟล์จากกรมตำรวจ (HQ)'}
+                          <PixelIcon name="account_balance" size={14} />{' '}
+                          {(hqCh.acquisitionLabelThai ?? 'ไฟล์จากกรมตำรวจ (HQ)').replace(/^[🗣️🏛️]+\s*/u, '')}
                         </div>
                       </div>
                       {isCollected ? (
                         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                          <span className="hq-approved-stamp">APPROVED ✓</span>
+                          <span className="hq-approved-stamp">
+                            <PixelIcon name="verified" size={14} /> APPROVED
+                          </span>
                           <button
                             type="button"
                             className="pixel-btn pixel-btn-sm pixel-btn-slate"
@@ -490,7 +513,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                           className="pixel-btn pixel-btn-sm pixel-btn-amber"
                           onClick={() => handleRequestHqFile(hqCh.id)}
                         >
-                          🏛️ กดเบิกไฟล์จาก HQ
+                          <PixelIcon name="download" size={15} /> กดเบิกไฟล์จาก HQ
                         </button>
                       )}
                     </div>
@@ -506,21 +529,21 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
       {activeTab === 'evidence' && (
         <section className="challenges-stack">
           <h3 className="section-heading light-heading">
-            📂 โต๊ะตรวจหลักฐาน & ความผิดปกติทางภาษา (เก็บแล้ว {collectedChallenges.length}/
+            <PixelIcon name="folder_open" size={18} /> โต๊ะตรวจหลักฐาน & ความผิดปกติทางภาษา (เก็บแล้ว {collectedChallenges.length}/
             {activeCase.challenges.length} ชิ้น)
           </h3>
 
           {collectedChallenges.length === 0 ? (
             <div className="pixel-panel empty-locker-panel">
               <p>
-                📭 ตอนนี้ยังไม่มีหลักฐานบนโต๊ะตรวจ — ต้องไปสอบปากคำผู้ต้องสงสัยเพื่อเก็บหลักฐานก่อนครับ!
+                <PixelIcon name="inbox" size={18} /> ตอนนี้ยังไม่มีหลักฐานบนโต๊ะตรวจ — ต้องไปสอบปากคำผู้ต้องสงสัยเพื่อเก็บหลักฐานก่อนครับ!
               </p>
               <button
                 type="button"
                 className="pixel-btn pixel-btn-amber"
                 onClick={() => setActiveTab('interrogate')}
               >
-                🎙️ ไปที่ห้องสอบสวน
+                <PixelIcon name="record_voice_over" size={16} /> ไปที่ห้องสอบสวน
               </button>
             </div>
           ) : (
@@ -538,11 +561,17 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                 >
                   <div className="evidence-header">
                     <span className="evidence-title">
-                      {EVIDENCE_ICON[ch.evidenceType]} {ch.titleThai}
+                      <PixelIcon name={EVIDENCE_ICON[ch.evidenceType]} size={18} /> {ch.titleThai}
                     </span>
                     <div className="evidence-tags">
                       {ch.acquisitionLabelThai && (
-                        <span className="acquisition-badge">{ch.acquisitionLabelThai}</span>
+                        <span className="acquisition-badge">
+                          <PixelIcon
+                            name={ch.acquisitionSource === 'hq' ? 'account_balance' : 'record_voice_over'}
+                            size={14}
+                          />
+                          {ch.acquisitionLabelThai.replace(/^[🗣️🏛️]+\s*/u, '')}
+                        </span>
                       )}
                       {catHintAvailable && !isSolved && (
                         <button
@@ -550,7 +579,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                           className="pixel-btn pixel-btn-sm pixel-btn-amber"
                           onClick={() => handleCatHint(ch)}
                         >
-                          🐈 ใช้คำใบ้น้องแมว
+                          <PixelIcon name="pets" size={15} /> ใช้คำใบ้น้องแมว
                         </button>
                       )}
                       <span className="skill-tag">{skill.labelThai}</span>
@@ -567,9 +596,10 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                           className="pixel-btn pixel-btn-amber"
                           onClick={() => handlePlayAudio(ch)}
                         >
+                          <PixelIcon name={speakingId === ch.id ? 'stop' : 'play_arrow'} size={16} />
                           {speakingId === ch.id
-                            ? '⏹️ หยุดเสียง'
-                            : `▶️ ฟังเสียง (${ch.accent ?? 'US'} Accent)`}
+                            ? 'หยุดเสียง'
+                            : `ฟังเสียง (${ch.accent ?? 'US'} Accent)`}
                         </button>
                         <button
                           type="button"
@@ -581,7 +611,10 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                       </div>
                       {isSolved && (
                         <div className="transcript-reveal">
-                          <strong>📝 สคริปต์เสียง (Transcript):</strong> "{ch.audioScript}"
+                          <strong>
+                            <PixelIcon name="subtitles" size={15} /> สคริปต์เสียง (Transcript):
+                          </strong>{' '}
+                          "{ch.audioScript}"
                         </div>
                       )}
                     </div>
@@ -619,27 +652,27 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
 
                   {feedback === 'shielded' && !isSolved && (
                     <div className="feedback-banner feedback-shield">
-                      ☕ <strong>กาแฟช่วยชีวิต!</strong> เครื่องชงกาแฟดูดซับความผิดพลาดให้ฟรี 1 ครั้ง/วัน —
+                      <PixelIcon name="coffee" size={16} /> <strong>กาแฟช่วยชีวิต!</strong> เครื่องชงกาแฟดูดซับความผิดพลาดให้ฟรี 1 ครั้ง/วัน —
                       คุณยังได้โบนัส First-Try (+40 Skill EXP) อยู่ถ้าตอบถูกในครั้งถัดไป!
                     </div>
                   )}
 
                   {feedback === 'wrong' && !isSolved && (
                     <div className="feedback-banner feedback-wrong">
-                      ❌ ยังไม่ถูกต้อง! ลองสังเกตคำรอบข้างหรือฟังเสียงใหม่อีกครั้งครับ
+                      <PixelIcon name="cancel" size={16} /> ยังไม่ถูกต้อง! ลองสังเกตคำรอบข้างหรือฟังเสียงใหม่อีกครั้งครับ
                     </div>
                   )}
 
                   {isSolved && (
                     <div className="feedback-banner feedback-correct">
                       <div className="clue-unlocked-line">
-                        🔓 <strong>เบาะแสที่ปลดล็อก:</strong> {ch.clueUnlockedThai}{' '}
+                        <PixelIcon name="lock_open" size={16} /> <strong>เบาะแสที่ปลดล็อก:</strong> {ch.clueUnlockedThai}{' '}
                         <span className="skill-gain-badge">
                           (+{!mistakeMap[ch.id] ? '40 First-Try!' : '25'} {skill.shortTag} EXP)
                         </span>
                       </div>
                       <div className="thai-explain-line">
-                        💡 <strong>คำอธิบายภาษาอังกฤษ:</strong> {ch.thaiExplanation}
+                        <PixelIcon name="lightbulb" size={16} /> <strong>คำอธิบายภาษาอังกฤษ:</strong> {ch.thaiExplanation}
                       </div>
                       <div className="vocab-inline-row">
                         {ch.vocabNotes.map((v) => (
@@ -659,7 +692,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
             collectedChallenges.length < activeCase.challenges.length && (
               <div className="pixel-panel" style={{ textAlign: 'center' }}>
                 <p style={{ marginTop: 0 }}>
-                  💡 ยังมีหลักฐานที่ยังไม่ได้เก็บอีก{' '}
+                  <PixelIcon name="lightbulb" size={16} /> ยังมีหลักฐานที่ยังไม่ได้เก็บอีก{' '}
                   {activeCase.challenges.length - collectedChallenges.length} ชิ้น
                   — กลับไปสอบปากคำผู้ต้องสงสัยหรือเบิกไฟล์ HQ เพิ่มได้ครับ
                 </p>
@@ -668,7 +701,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                   className="pixel-btn pixel-btn-amber"
                   onClick={() => setActiveTab('interrogate')}
                 >
-                  🎙️ กลับไปห้องสอบสวน
+                  <PixelIcon name="record_voice_over" size={16} /> กลับไปห้องสอบสวน
                 </button>
               </div>
             )}
@@ -678,10 +711,12 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
       {/* PHASE 3: Final Verdict / Accusation */}
       {activeTab === 'verdict' && (
         <section className="pixel-panel verdict-panel">
-          <h3 className="section-heading">⚖️ สรุปสำนวน & ชี้ตัวคนร้าย (Final Deduction)</h3>
+          <h3 className="section-heading">
+            <PixelIcon name="gavel" size={18} /> สรุปสำนวน & ชี้ตัวคนร้าย (Final Deduction)
+          </h3>
           {!allCluesFound && (
             <p className="warning-note">
-              ⚠️ แนะนำให้เก็บและไขหลักฐานให้ครบทั้ง {activeCase.challenges.length} ชิ้นก่อนชี้ตัวคนร้าย
+              <PixelIcon name="warning" size={16} /> แนะนำให้เก็บและไขหลักฐานให้ครบทั้ง {activeCase.challenges.length} ชิ้นก่อนชี้ตัวคนร้าย
               เพื่อความแม่นยำครับ!
             </p>
           )}
@@ -689,7 +724,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
           {/* Reviewed Evidence & Unlocked Clues Summary */}
           <div className="verdict-clues-summary">
             <h4 className="verdict-subhead">
-              📋 หลักฐานที่ตรวจผ่านแล้ว ({solvedChallengeIds.length} / {activeCase.challenges.length})
+              <PixelIcon name="fact_check" size={16} /> หลักฐานที่ตรวจผ่านแล้ว ({solvedChallengeIds.length} / {activeCase.challenges.length})
             </h4>
             {solvedChallengeIds.length === 0 ? (
               <p className="dialogue-th" style={{ margin: 0 }}>
@@ -703,13 +738,21 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                     <div key={ch.id} className="verdict-clue-card">
                       <div className="verdict-clue-top">
                         <strong>
-                          {EVIDENCE_ICON[ch.evidenceType]} {ch.titleThai}
+                          <PixelIcon name={EVIDENCE_ICON[ch.evidenceType]} size={16} /> {ch.titleThai}
                         </strong>
                         {ch.acquisitionLabelThai && (
-                          <span className="acquisition-badge">{ch.acquisitionLabelThai}</span>
+                          <span className="acquisition-badge">
+                            <PixelIcon
+                              name={ch.acquisitionSource === 'hq' ? 'account_balance' : 'record_voice_over'}
+                              size={14}
+                            />
+                            {ch.acquisitionLabelThai.replace(/^[🗣️🏛️]+\s*/u, '')}
+                          </span>
                         )}
                       </div>
-                      <div className="verdict-clue-text">🔓 {ch.clueUnlockedThai}</div>
+                      <div className="verdict-clue-text">
+                        <PixelIcon name="lock_open" size={15} /> {ch.clueUnlockedThai}
+                      </div>
                     </div>
                   ))}
               </div>
@@ -718,7 +761,9 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
 
           {/* Quick Suspect Alibi Cross-Reference */}
           <div className="verdict-suspects-ref">
-            <h4 className="verdict-subhead">🕵️‍♂️ เทียบคำอ้าง (Alibis) ของผู้ต้องสงสัย</h4>
+            <h4 className="verdict-subhead">
+              <PixelIcon name="badge" size={16} /> เทียบคำอ้าง (Alibis) ของผู้ต้องสงสัย
+            </h4>
             <div className="verdict-alibi-grid">
               {activeCase.suspects.map((s) => (
                 <div key={s.id} className="verdict-alibi-item">
@@ -744,26 +789,29 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                 }`}
                 onClick={() => handleAccuse(s.id)}
               >
-                👉 ชี้ตัว: {s.name}
+                <PixelIcon name="person_search" size={16} /> ชี้ตัว: {s.name}
               </button>
             ))}
           </div>
 
           {verdictResult === 'lost' && (
             <div className="feedback-banner feedback-wrong">
-              🚨 ยังไม่ใช่คนร้ายตัวจริง! ลองอ่านเบาะแสที่ปลดล็อกได้อีกครั้งแล้วเลือกใหม่ครับ
+              <PixelIcon name="report" size={16} /> ยังไม่ใช่คนร้ายตัวจริง! ลองอ่านเบาะแสที่ปลดล็อกได้อีกครั้งแล้วเลือกใหม่ครับ
             </div>
           )}
 
           {verdictResult === 'won' && (
             <div className="verdict-win-box">
-              <h4>🎉 ปิดคดีสำเร็จ! จับกุมคนร้ายได้ถูกต้อง!</h4>
+              <h4>
+                <PixelIcon name="celebration" size={20} /> ปิดคดีสำเร็จ! จับกุมคนร้ายได้ถูกต้อง!
+              </h4>
               <p>{activeCase.verdictSummaryThai}</p>
               <div className="reward-summary">
-                ได้รับรางวัล: 💵 +${activeCase.rewardCash.toLocaleString()} | ⭐ +{activeCase.rewardXp} XP
+                ได้รับรางวัล: <PixelIcon name="payments" size={16} /> +${activeCase.rewardCash.toLocaleString()} |{' '}
+                <PixelIcon name="star" size={16} filled /> +{activeCase.rewardXp} XP
               </div>
               <button type="button" className="pixel-btn pixel-btn-amber" onClick={onBackToBoard}>
-                📌 กลับไปที่กระดานคดี
+                <PixelIcon name="push_pin" size={16} /> กลับไปที่กระดานคดี
               </button>
             </div>
           )}

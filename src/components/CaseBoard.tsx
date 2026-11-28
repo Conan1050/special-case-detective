@@ -4,6 +4,7 @@ import { DETECTIVE_RANKS, getRankInfo } from '../data/officeUpgrades';
 import type { DetectiveCase, OfficeUpgrade, OfficeUpgradeId, SkillXpMap, VocabNote } from '../types/game';
 import { OfficeShopPanel } from './OfficeShopPanel';
 import { PixelAvatar } from './PixelAvatar';
+import { PixelIcon } from './PixelIcon';
 import { SkillProfilePanel } from './SkillProfilePanel';
 
 export type BoardDrawerTab = 'none' | 'skills' | 'shop' | 'vocab';
@@ -58,28 +59,28 @@ export const CaseBoard: React.FC<CaseBoardProps> = ({
           </p>
           <div className="board-actions">
             <button type="button" className="pixel-btn pixel-btn-amber" onClick={onNextDay}>
-              🌅 วันถัดไป (Day {day + 1})
+              <PixelIcon name="wb_sunny" size={16} /> วันถัดไป (Day {day + 1})
             </button>
             <button
               type="button"
               className={`pixel-btn ${activeDrawer === 'skills' ? 'pixel-btn-primary' : 'pixel-btn-slate'}`}
               onClick={() => toggleTab('skills')}
             >
-              📊 สกิล 5 สาย & ยศ
+              <PixelIcon name="analytics" size={16} /> สกิล 5 สาย & ยศ
             </button>
             <button
               type="button"
               className={`pixel-btn ${activeDrawer === 'shop' ? 'pixel-btn-primary' : 'pixel-btn-slate'}`}
               onClick={() => toggleTab('shop')}
             >
-              🛋️ แต่งสำนักงาน ({ownedUpgrades.length}/5)
+              <PixelIcon name="storefront" size={16} /> แต่งสำนักงาน ({ownedUpgrades.length}/5)
             </button>
             <button
               type="button"
               className={`pixel-btn ${activeDrawer === 'vocab' ? 'pixel-btn-primary' : 'pixel-btn-slate'}`}
               onClick={() => toggleTab('vocab')}
             >
-              📓 สมุดคำศัพท์ ({savedVocab.length})
+              <PixelIcon name="menu_book" size={16} /> สมุดคำศัพท์ ({savedVocab.length})
             </button>
           </div>
         </div>
@@ -102,7 +103,9 @@ export const CaseBoard: React.FC<CaseBoardProps> = ({
       {activeDrawer === 'vocab' && (
         <div className="pixel-panel drawer-panel">
           <div className="panel-header-row">
-            <h3>📓 สมุดบันทึกคำศัพท์จากคดี (Detective Vocab Notebook)</h3>
+            <h3>
+              <PixelIcon name="menu_book" size={20} /> สมุดบันทึกคำศัพท์จากคดี (Detective Vocab Notebook)
+            </h3>
             <button type="button" className="pixel-btn pixel-btn-sm pixel-btn-slate" onClick={() => onSetDrawer('none')}>
               ปิด
             </button>
@@ -129,7 +132,7 @@ export const CaseBoard: React.FC<CaseBoardProps> = ({
       {/* Corkboard of Daily Cases */}
       <div className="corkboard">
         <div className="corkboard-title">
-          📌 กระดานรับงานคดีพิเศษประจำวัน (DAILY SPECIAL DISPATCH — DAY {day})
+          <PixelIcon name="push_pin" size={18} /> กระดานรับงานคดีพิเศษประจำวัน (DAILY SPECIAL DISPATCH — DAY {day})
         </div>
         <div className="case-cards-grid">
           {dailyCases.map((c) => {
@@ -158,7 +161,9 @@ export const CaseBoard: React.FC<CaseBoardProps> = ({
                 <h3 className="case-title-th">{c.titleThai}</h3>
                 <div className="case-title-en">{c.titleEnglish}</div>
 
-                <p className="case-dept">🏢 {c.clientDepartment}</p>
+                <p className="case-dept">
+                  <PixelIcon name="apartment" size={15} /> {c.clientDepartment}
+                </p>
                 <p className="case-brief-preview">{c.briefingThai}</p>
 
                 <div className="case-meta-row">
@@ -166,7 +171,8 @@ export const CaseBoard: React.FC<CaseBoardProps> = ({
                     ความยาก: {stars}
                   </span>
                   <span className="reward-tag">
-                    💵 ${c.rewardCash.toLocaleString()} | ⭐ +{c.rewardXp} XP
+                    <PixelIcon name="payments" size={15} /> ${c.rewardCash.toLocaleString()} |{' '}
+                    <PixelIcon name="star" size={15} filled /> +{c.rewardXp} XP
                   </span>
                 </div>
 
@@ -182,11 +188,19 @@ export const CaseBoard: React.FC<CaseBoardProps> = ({
                   }`}
                   onClick={() => onSelectCase(c)}
                 >
-                  {isLocked && reqRank
-                    ? `🔒 ต้องมียศ ${reqRank.titleThai} (${reqRank.minXp} EXP)`
-                    : isSolved
-                    ? '✅ ปิดคดีแล้ว (เล่นซ้ำเพื่อทบทวน)'
-                    : '🔍 รับทำคดีนี้'}
+                  {isLocked && reqRank ? (
+                    <>
+                      <PixelIcon name="lock" size={16} /> ต้องมียศ {reqRank.titleThai} ({reqRank.minXp} EXP)
+                    </>
+                  ) : isSolved ? (
+                    <>
+                      <PixelIcon name="check_circle" size={16} /> ปิดคดีแล้ว (เล่นซ้ำเพื่อทบทวน)
+                    </>
+                  ) : (
+                    <>
+                      <PixelIcon name="search" size={16} /> รับทำคดีนี้
+                    </>
+                  )}
                 </button>
               </article>
             );
