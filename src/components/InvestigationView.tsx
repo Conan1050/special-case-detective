@@ -99,9 +99,15 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
       return;
     }
     setSpeakingId(key);
-    const ok = speakEvidenceAudio(opt.responseEnglish, opt.accent ?? 'US', audioRate, () => {
-      setSpeakingId(null);
-    });
+    const ok = speakEvidenceAudio(
+      opt.responseEnglish,
+      opt.accent ?? 'US',
+      audioRate,
+      () => {
+        setSpeakingId(null);
+      },
+      selectedSuspect?.gender ?? 'neutral'
+    );
     if (!ok) {
       setSpeakingId(null);
     }
@@ -151,9 +157,15 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
       return;
     }
     setSpeakingId(ch.id);
-    const ok = speakEvidenceAudio(ch.audioScript, ch.accent ?? 'US', audioRate, () => {
-      setSpeakingId(null);
-    });
+    const ok = speakEvidenceAudio(
+      ch.audioScript,
+      ch.accent ?? 'US',
+      audioRate,
+      () => {
+        setSpeakingId(null);
+      },
+      ch.voiceGender ?? 'neutral'
+    );
     if (!ok) {
       setSpeakingId(null);
     }

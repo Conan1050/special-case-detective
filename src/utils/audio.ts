@@ -1,10 +1,65 @@
-import type { AccentType } from '../types/game';
+import type { AccentType, VoiceGender } from '../types/game';
 
 const ACCENT_LANG_MAP: Record<AccentType, string[]> = {
   US: ['en-US', 'en_US'],
   UK: ['en-GB', 'en_GB'],
   AU: ['en-AU', 'en_AU'],
 };
+
+const FEMALE_VOICE_HINTS = [
+  'female',
+  'zira',
+  'aria',
+  'jenny',
+  'hazel',
+  'sonia',
+  'libby',
+  'natasha',
+  'samantha',
+  'victoria',
+  'karen',
+  'kate',
+  'serena',
+  'susan',
+  'tessa',
+  'fiona',
+  'claire',
+  'catherine',
+  'hayley',
+  'google us english',
+  'google uk english female',
+];
+
+const MALE_VOICE_HINTS = [
+  'male',
+  'david',
+  'mark',
+  'guy',
+  'george',
+  'ryan',
+  'william',
+  'daniel',
+  'alex',
+  'fred',
+  'arthur',
+  'oliver',
+  'james',
+  'thomas',
+  'lee',
+  'google uk english male',
+];
+
+function detectVoiceGender(voiceName: string): VoiceGender {
+  const lower = voiceName.toLowerCase();
+  // Check male first when 'female' isn't present because 'female' contains 'male'
+  if (FEMALE_VOICE_HINTS.some((hint) => lower.includes(hint))) {
+    return 'female';
+  }
+  if (MALE_VOICE_HINTS.some((hint) => lower.includes(hint))) {
+    return 'male';
+  }
+  return 'neutral';
+}
 
 let audioCtx: AudioContext | null = null;
 
@@ -64,7 +119,8 @@ export function speakEvidenceAudio(
   text: string,
   accent: AccentType = 'US',
   rate = 0.95,
-  onEnd?: () => void
+  onEnd?: () => void,
+  gender: VoiceGender = 'neutral'
 ): boolean {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
     return false;
@@ -75,9 +131,21 @@ export function speakEvidenceAudio(
   const voices = window.speechSynthesis.getVoices();
   const preferredLangs = ACCENT_LANG_MAP[accent];
 
-  const matchedVoice =
-    voices.find((v) => preferredLangs.some((lang) => v.lang.toLowerCase() === lang.toLowerCase())) ||
-    voices.find((v) => v.lang.toLowerCase().startsWith('en'));
+  const accentVoices = voices.filter((v) =>
+    preferredLangs.some((lang) => v.lang.toLowerCase() === lang.toLowerCase())
+  );
+  const englishVoices = voices.filter((v) => v.lang.toLowerCase().startsWith('en'));
+
+  let matchedVoice: SpeechSynthesisVoice | undefined;
+  if (gender !== 'neutral') {
+    matchedVoice =
+      accentVoices.find((v) => detectVoiceGender(v.name) === gender) ||
+      accentVoices[0] ||
+      englishVoices.find((v) => detectVoiceGender(v.name) === gender) ||
+      englishVoices[0];
+  } else {
+    matchedVoice = accentVoices[0] || englishVoices[0];
+  }
 
   if (matchedVoice) {
     utterance.voice = matchedVoice;
@@ -86,8 +154,17 @@ export function speakEvidenceAudio(
     utterance.lang = preferredLangs[0];
   }
 
+  const detectedGender = matchedVoice ? detectVoiceGender(matchedVoice.name) : 'neutral';
+  let pitch = accent === 'UK' ? 0.98 : accent === 'AU' ? 1.04 : 1.0;
+
+  if (gender === 'female') {
+    pitch = detectedGender === 'female' ? 1.04 : 1.2;
+  } else if (gender === 'male') {
+    pitch = detectedGender === 'male' ? 0.93 : 0.8;
+  }
+
   utterance.rate = rate;
-  utterance.pitch = accent === 'UK' ? 0.98 : accent === 'AU' ? 1.04 : 1.0;
+  utterance.pitch = pitch;
 
   if (onEnd) {
     utterance.onend = onEnd;

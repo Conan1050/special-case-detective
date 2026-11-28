@@ -14,6 +14,8 @@ export type EnglishSkillFocus =
 
 export type AccentType = 'US' | 'UK' | 'AU';
 
+export type VoiceGender = 'male' | 'female' | 'neutral';
+
 export type EvidenceType =
   | 'email'
   | 'voicemail'
@@ -76,6 +78,7 @@ export interface Suspect {
   id: string;
   name: string;
   role: string;
+  gender?: VoiceGender;
   avatarId: PixelAvatarId;
   alibiThai: string;
   alibiEnglish: string;
@@ -96,6 +99,7 @@ export interface EvidenceChallenge {
   skillFocus: EnglishSkillFocus;
   toeicPart?: 1 | 2 | 3 | 4 | 5 | 6 | 7;
   accent?: AccentType;
+  voiceGender?: VoiceGender;
   audioScript?: string;
   evidenceText: string;
   promptThai: string;
