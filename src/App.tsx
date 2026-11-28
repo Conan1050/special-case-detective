@@ -4,6 +4,7 @@ import { InvestigationView } from './components/InvestigationView';
 import { PixelAvatar } from './components/PixelAvatar';
 import { PixelIcon } from './components/PixelIcon';
 import { PixelSceneBanner } from './components/PixelSceneBanner';
+import { TitleScreen } from './components/TitleScreen';
 import { ALL_CASES, pickDailyBoardCases } from './data/cases';
 import { getRankInfo } from './data/officeUpgrades';
 import type {
@@ -24,6 +25,24 @@ const DEFAULT_SKILL_XP: SkillXpMap = {
   listening_accent: 0,
   reading: 0,
 };
+
+function createFreshProgress(soundEnabled = true): PlayerProgress {
+  const initialDaily = pickDailyBoardCases(1, [], 3, 2);
+  return {
+    day: 1,
+    xp: 0,
+    cash: 500,
+    skillXp: { ...DEFAULT_SKILL_XP },
+    ownedUpgrades: [],
+    coffeeShieldUsedDay: 0,
+    catHintUsedDay: -1,
+    solvedCaseIds: [],
+    dailyBoardCaseIds: initialDaily,
+    encounteredCaseIds: initialDaily,
+    savedVocab: [],
+    soundEnabled,
+  };
+}
 
 function getInitialProgress(): PlayerProgress {
   if (typeof window !== 'undefined') {
@@ -55,25 +74,12 @@ function getInitialProgress(): PlayerProgress {
       }
     }
   }
-  const initialDaily = pickDailyBoardCases(1, [], 3, 2);
-  return {
-    day: 1,
-    xp: 0,
-    cash: 500,
-    skillXp: { ...DEFAULT_SKILL_XP },
-    ownedUpgrades: [],
-    coffeeShieldUsedDay: 0,
-    catHintUsedDay: -1,
-    solvedCaseIds: [],
-    dailyBoardCaseIds: initialDaily,
-    encounteredCaseIds: initialDaily,
-    savedVocab: [],
-    soundEnabled: true,
-  };
+  return createFreshProgress();
 }
 
 export function App() {
   const [progress, setProgress] = useState<PlayerProgress>(getInitialProgress);
+  const [showTitleScreen, setShowTitleScreen] = useState<boolean>(true);
   const [activeCaseId, setActiveCaseId] = useState<string | null>(null);
   const [activeDrawer, setActiveDrawer] = useState<BoardDrawerTab>('none');
 
@@ -197,6 +203,26 @@ export function App() {
       };
     });
   };
+
+  if (showTitleScreen) {
+    return (
+      <TitleScreen
+        day={progress.day}
+        xp={progress.xp}
+        solvedCount={progress.solvedCaseIds.length}
+        totalCases={ALL_CASES.length}
+        ownedUpgrades={progress.ownedUpgrades}
+        soundEnabled={progress.soundEnabled}
+        onStartOrContinue={() => setShowTitleScreen(false)}
+        onNewGame={() => {
+          setProgress((prev) => createFreshProgress(prev.soundEnabled));
+          setActiveCaseId(null);
+          setActiveDrawer('none');
+          setShowTitleScreen(false);
+        }}
+      />
+    );
+  }
 
   return (
     <div className="game-shell">
