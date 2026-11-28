@@ -1,0 +1,125 @@
+export type CaseCategory =
+  | 'cyber'
+  | 'financial'
+  | 'international'
+  | 'murder'
+  | 'narcotics';
+
+export type EnglishSkillFocus =
+  | 'part_of_speech'
+  | 'grammar'
+  | 'vocabulary'
+  | 'listening_accent'
+  | 'reading';
+
+export type AccentType = 'US' | 'UK' | 'AU';
+
+export type EvidenceType =
+  | 'email'
+  | 'voicemail'
+  | 'document'
+  | 'chat_log'
+  | 'forensic_note'
+  | 'customs_form';
+
+export type PixelAvatarId =
+  | 'detective'
+  | 'chief'
+  | 'hacker'
+  | 'accountant'
+  | 'diplomat'
+  | 'butler'
+  | 'smuggler'
+  | 'chemist'
+  | 'executive'
+  | 'guard';
+
+export type OfficeUpgradeId =
+  | 'coffee_machine'
+  | 'brass_lamp'
+  | 'big_board'
+  | 'office_cat'
+  | 'bookshelf';
+
+export type SkillXpMap = Record<EnglishSkillFocus, number>;
+
+export interface OfficeUpgrade {
+  id: OfficeUpgradeId;
+  icon: string;
+  nameThai: string;
+  price: number;
+  perkThai: string;
+}
+
+export interface DetectiveRank {
+  level: number;
+  title: string;
+  titleThai: string;
+  minXp: number;
+  maxDifficulty: 1 | 2 | 3 | 4 | 5;
+  cashBonusPercent: number;
+}
+
+export interface Suspect {
+  id: string;
+  name: string;
+  role: string;
+  avatarId: PixelAvatarId;
+  alibiThai: string;
+  alibiEnglish: string;
+}
+
+export interface VocabNote {
+  word: string;
+  pos: string;
+  meaningThai: string;
+}
+
+export interface EvidenceChallenge {
+  id: string;
+  titleThai: string;
+  evidenceType: EvidenceType;
+  skillFocus: EnglishSkillFocus;
+  toeicPart?: 1 | 2 | 3 | 4 | 5 | 6 | 7;
+  accent?: AccentType;
+  audioScript?: string;
+  evidenceText: string;
+  promptThai: string;
+  options: [string, string, string, string];
+  correctIndex: 0 | 1 | 2 | 3;
+  thaiExplanation: string;
+  vocabNotes: VocabNote[];
+  clueUnlockedThai: string;
+}
+
+export interface DetectiveCase {
+  id: string;
+  caseNumber: string;
+  titleThai: string;
+  titleEnglish: string;
+  category: CaseCategory;
+  difficulty: 1 | 2 | 3 | 4 | 5;
+  rewardCash: number;
+  rewardXp: number;
+  clientDepartment: string;
+  sceneLocation: string;
+  briefingThai: string;
+  suspects: Suspect[];
+  challenges: EvidenceChallenge[];
+  culpritId: string;
+  verdictSummaryThai: string;
+}
+
+export interface PlayerProgress {
+  day: number;
+  xp: number;
+  cash: number;
+  skillXp: SkillXpMap;
+  ownedUpgrades: OfficeUpgradeId[];
+  coffeeShieldUsedDay: number;
+  catHintUsedDay: number;
+  solvedCaseIds: string[];
+  dailyBoardCaseIds: string[];
+  savedVocab: VocabNote[];
+  soundEnabled: boolean;
+}

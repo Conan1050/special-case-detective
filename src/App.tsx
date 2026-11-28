@@ -1,0 +1,249 @@
+import { useEffect, useMemo, useState } from 'react';
+import { CaseBoard, type BoardDrawerTab } from './components/CaseBoard';
+import { InvestigationView } from './components/InvestigationView';
+import { PixelAvatar } from './components/PixelAvatar';
+import { PixelSceneBanner } from './components/PixelSceneBanner';
+import { ALL_CASES, pickDailyBoardCases } from './data/cases';
+import { getRankInfo } from './data/officeUpgrades';
+import type {
+  DetectiveCase,
+  OfficeUpgrade,
+  PlayerProgress,
+  SkillXpMap,
+  VocabNote,
+} from './types/game';
+import { playPixelSfx } from './utils/audio';
+
+const STORAGE_KEY = 'special_detective_progress_v1';
+
+const DEFAULT_SKILL_XP: SkillXpMap = {
+  part_of_speech: 0,
+  grammar: 0,
+  vocabulary: 0,
+  listening_accent: 0,
+  reading: 0,
+};
+
+function getInitialProgress(): PlayerProgress {
+  if (typeof window !== 'undefined') {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw) as Partial<PlayerProgress>;
+        return {
+          day: parsed.day ?? 1,
+          xp: parsed.xp ?? 0,
+          cash: parsed.cash ?? 500,
+          skillXp: { ...DEFAULT_SKILL_XP, ...(parsed.skillXp ?? {}) },
+          ownedUpgrades: parsed.ownedUpgrades ?? [],
+          coffeeShieldUsedDay: parsed.coffeeShieldUsedDay ?? 0,
+          catHintUsedDay: parsed.catHintUsedDay ?? -1,
+          solvedCaseIds: parsed.solvedCaseIds ?? [],
+          dailyBoardCaseIds: parsed.dailyBoardCaseIds ?? pickDailyBoardCases(1, []),
+          savedVocab: parsed.savedVocab ?? [],
+          soundEnabled: parsed.soundEnabled ?? true,
+        };
+      } catch {
+        // Fallback to fresh state
+      }
+    }
+  }
+  return {
+    day: 1,
+    xp: 0,
+    cash: 500,
+    skillXp: { ...DEFAULT_SKILL_XP },
+    ownedUpgrades: [],
+    coffeeShieldUsedDay: 0,
+    catHintUsedDay: -1,
+    solvedCaseIds: [],
+    dailyBoardCaseIds: pickDailyBoardCases(1, [], 3, 2),
+    savedVocab: [],
+    soundEnabled: true,
+  };
+}
+
+export function App() {
+  const [progress, setProgress] = useState<PlayerProgress>(getInitialProgress);
+  const [activeCaseId, setActiveCaseId] = useState<string | null>(null);
+  const [activeDrawer, setActiveDrawer] = useState<BoardDrawerTab>('none');
+
+  useEffect(() => {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+  }, [progress]);
+
+  const { current: currentRank } = useMemo(() => getRankInfo(progress.xp), [progress.xp]);
+
+  const dailyCases = useMemo(() => {
+    return progress.dailyBoardCaseIds
+      .map((id) => ALL_CASES.find((c) => c.id === id))
+      .filter((c): c is DetectiveCase => Boolean(c));
+  }, [progress.dailyBoardCaseIds]);
+
+  const activeCase = useMemo(() => {
+    if (!activeCaseId) return null;
+    return ALL_CASES.find((c) => c.id === activeCaseId) ?? null;
+  }, [activeCaseId]);
+
+  const coffeeShieldAvailable =
+    progress.ownedUpgrades.includes('coffee_machine') &&
+    progress.coffeeShieldUsedDay !== progress.day;
+
+  const catHintAvailable =
+    progress.ownedUpgrades.includes('office_cat') &&
+    progress.day - progress.catHintUsedDay >= 2;
+
+  const handleNextDay = () => {
+    playPixelSfx('new_day', progress.soundEnabled);
+    setProgress((prev) => {
+      const nextDay = prev.day + 1;
+      const count = prev.ownedUpgrades.includes('big_board') ? 4 : 3;
+      const rank = getRankInfo(prev.xp).current;
+      return {
+        ...prev,
+        day: nextDay,
+        dailyBoardCaseIds: pickDailyBoardCases(nextDay, prev.solvedCaseIds, count, rank.maxDifficulty),
+      };
+    });
+  };
+
+  const handleBuyUpgrade = (upgrade: OfficeUpgrade) => {
+    setProgress((prev) => {
+      if (prev.ownedUpgrades.includes(upgrade.id) || prev.cash < upgrade.price) {
+        return prev;
+      }
+      playPixelSfx('case_win', prev.soundEnabled);
+      const nextUpgrades = [...prev.ownedUpgrades, upgrade.id];
+      const count = nextUpgrades.includes('big_board') ? 4 : 3;
+      const rank = getRankInfo(prev.xp).current;
+      const nextBoard =
+        upgrade.id === 'big_board'
+          ? pickDailyBoardCases(prev.day, prev.solvedCaseIds, count, rank.maxDifficulty)
+          : prev.dailyBoardCaseIds;
+
+      return {
+        ...prev,
+        cash: prev.cash - upgrade.price,
+        ownedUpgrades: nextUpgrades,
+        dailyBoardCaseIds: nextBoard,
+      };
+    });
+  };
+
+  const handleCaseSolved = (
+    caseItem: DetectiveCase,
+    unlockedVocab: VocabNote[],
+    earnedSkillXp: Partial<SkillXpMap>
+  ) => {
+    setProgress((prev) => {
+      const alreadySolved = prev.solvedCaseIds.includes(caseItem.id);
+      const existingWords = new Set(prev.savedVocab.map((v) => v.word));
+      const newVocab = unlockedVocab.filter((v) => !existingWords.has(v.word));
+
+      const rank = getRankInfo(prev.xp).current;
+      const lampMultiplier = prev.ownedUpgrades.includes('brass_lamp') ? 1.1 : 1.0;
+      const xpGain = alreadySolved ? 0 : Math.round(caseItem.rewardXp * lampMultiplier);
+      const cashGain = alreadySolved
+        ? 0
+        : Math.round(caseItem.rewardCash * (1 + rank.cashBonusPercent / 100));
+
+      const nextSkillXp: SkillXpMap = { ...prev.skillXp };
+      (Object.keys(earnedSkillXp) as (keyof SkillXpMap)[]).forEach((k) => {
+        nextSkillXp[k] = (nextSkillXp[k] ?? 0) + (earnedSkillXp[k] ?? 0);
+      });
+
+      return {
+        ...prev,
+        xp: prev.xp + xpGain,
+        cash: prev.cash + cashGain,
+        skillXp: nextSkillXp,
+        solvedCaseIds: alreadySolved ? prev.solvedCaseIds : [...prev.solvedCaseIds, caseItem.id],
+        savedVocab: [...prev.savedVocab, ...newVocab],
+      };
+    });
+  };
+
+  return (
+    <div className="game-shell">
+      <header className="game-header pixel-panel">
+        <PixelSceneBanner ownedUpgrades={progress.ownedUpgrades} />
+        <div className="hud-bar">
+          <div className="hud-player">
+            <PixelAvatar avatarId="detective" size={76} />
+            <div>
+              <h1 className="game-title">SPECIAL CASE DETECTIVE</h1>
+              <div className="rank-label">
+                🎖️ Lv.{currentRank.level} {currentRank.title} ({currentRank.titleThai})
+              </div>
+            </div>
+          </div>
+
+          <div className="hud-stats">
+            <div className="stat-box">📅 DAY {progress.day}</div>
+            <div className="stat-box">💵 ${progress.cash.toLocaleString()}</div>
+            <div className="stat-box">⭐ {progress.xp} XP</div>
+            <div className="stat-box">
+              📁 ปิดคดี {progress.solvedCaseIds.length}/{ALL_CASES.length}
+            </div>
+            <button
+              type="button"
+              className="pixel-btn pixel-btn-sm pixel-btn-slate"
+              onClick={() =>
+                setProgress((prev) => ({ ...prev, soundEnabled: !prev.soundEnabled }))
+              }
+            >
+              {progress.soundEnabled ? '🔊 SFX ON' : '🔇 SFX OFF'}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="game-main">
+        {activeCase ? (
+          <InvestigationView
+            activeCase={activeCase}
+            soundEnabled={progress.soundEnabled}
+            ownedUpgrades={progress.ownedUpgrades}
+            coffeeShieldAvailable={coffeeShieldAvailable}
+            catHintAvailable={catHintAvailable}
+            onUseCoffeeShield={() =>
+              setProgress((prev) => ({ ...prev, coffeeShieldUsedDay: prev.day }))
+            }
+            onUseCatHint={() =>
+              setProgress((prev) => ({ ...prev, catHintUsedDay: prev.day }))
+            }
+            onBackToBoard={() => {
+              playPixelSfx('click', progress.soundEnabled);
+              setActiveCaseId(null);
+            }}
+            onCaseSolved={handleCaseSolved}
+          />
+        ) : (
+          <CaseBoard
+            day={progress.day}
+            xp={progress.xp}
+            cash={progress.cash}
+            skillXp={progress.skillXp}
+            ownedUpgrades={progress.ownedUpgrades}
+            dailyCases={dailyCases}
+            solvedCaseIds={progress.solvedCaseIds}
+            savedVocab={progress.savedVocab}
+            activeDrawer={activeDrawer}
+            onSetDrawer={(tab) => {
+              playPixelSfx('click', progress.soundEnabled);
+              setActiveDrawer(tab);
+            }}
+            onBuyUpgrade={handleBuyUpgrade}
+            onSelectCase={(c) => {
+              playPixelSfx('click', progress.soundEnabled);
+              setActiveCaseId(c.id);
+            }}
+            onNextDay={handleNextDay}
+          />
+        )}
+      </main>
+    </div>
+  );
+}
+
+export default App;
