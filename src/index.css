@@ -1302,3 +1302,51 @@ body {
   display: flex;
   gap: 8px;
 }
+
+/* Creator's Mailbox Letter */
+.creator-letter-box {
+  width: 100%;
+  max-width: 520px;
+  background: var(--paper-cream);
+  color: var(--ink-dark);
+  border: 3px solid var(--paper-border);
+  box-shadow: 4px 4px 0 #090d16;
+  padding: 12px 14px;
+  text-align: left;
+  margin-top: 4px;
+}
+
+.creator-letter-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px dashed #b08968;
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #5c3a21;
+}
+
+.letter-close-btn {
+  background: transparent;
+  border: none;
+  color: #5c3a21;
+  cursor: pointer;
+  padding: 2px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.creator-letter-body {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+.title-secondary-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}

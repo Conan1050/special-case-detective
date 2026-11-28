@@ -28,6 +28,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   onNewGame,
 }) => {
   const [confirmReset, setConfirmReset] = useState(false);
+  const [showLetter, setShowLetter] = useState(false);
   const hasSavedProgress = day > 1 || xp > 0 || solvedCount > 0 || ownedUpgrades.length > 0;
   const { current: currentRank } = getRankInfo(xp);
 
@@ -72,15 +73,29 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               {hasSavedProgress ? `Continue Investigation (Day ${day})` : 'Tap to Play'}
             </button>
 
-            {hasSavedProgress && !confirmReset && (
+            <div className="title-secondary-row">
+              {hasSavedProgress && !confirmReset && (
+                <button
+                  type="button"
+                  className="pixel-btn pixel-btn-sm pixel-btn-slate"
+                  onClick={() => setConfirmReset(true)}
+                >
+                  <PixelIcon name="restart_alt" size={16} /> New Game (เริ่มใหม่)
+                </button>
+              )}
+
               <button
                 type="button"
                 className="pixel-btn pixel-btn-sm pixel-btn-slate"
-                onClick={() => setConfirmReset(true)}
+                onClick={() => {
+                  playPixelSfx('click', soundEnabled);
+                  setShowLetter((prev) => !prev);
+                }}
               >
-                <PixelIcon name="restart_alt" size={16} /> New Game (เริ่มใหม่)
+                <PixelIcon name={showLetter ? 'drafts' : 'mail'} size={16} />
+                {showLetter ? 'เก็บจดหมายหมายเหตุ' : 'กล่องจดหมายหมายเหตุ'}
               </button>
-            )}
+            </div>
 
             {confirmReset && (
               <div className="title-reset-confirm">
@@ -104,6 +119,28 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                     ยกเลิก
                   </button>
                 </div>
+              </div>
+            )}
+
+            {showLetter && (
+              <div className="creator-letter-box" role="note" aria-label="Creator Note">
+                <div className="creator-letter-head">
+                  <span>
+                    <PixelIcon name="drafts" size={16} /> จดหมายถึงนักสืบ (Creator&apos;s Note)
+                  </span>
+                  <button
+                    type="button"
+                    className="letter-close-btn"
+                    onClick={() => setShowLetter(false)}
+                    aria-label="ปิดจดหมาย"
+                  >
+                    <PixelIcon name="close" size={16} />
+                  </button>
+                </div>
+                <p className="creator-letter-body">
+                  &ldquo;เกมนี้ถูกสร้างโดยเอไอ แต่มีแนวคิดการวางแผนจากเจ้าของเกม
+                  จุดประสงค์ของเกมเอาไว้ใช้เพื่อการศึกษาภาษาอังกฤษเท่านั้น&rdquo;
+                </p>
               </div>
             )}
           </div>
