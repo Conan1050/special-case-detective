@@ -40,6 +40,21 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   return (
     <div className="title-screen-shell">
       <div className="pixel-panel title-screen-card">
+        {/* Pinned Sticky Note on Top-Right Corner */}
+        <button
+          type="button"
+          className="title-sticky-note"
+          onClick={() => {
+            playPixelSfx('click', soundEnabled);
+            setShowLetter((prev) => !prev);
+          }}
+          title="คลิกเพื่ออ่านหมายเหตุจากผู้สร้าง"
+        >
+          <span className="sticky-pin-dot" aria-hidden="true" />
+          <PixelIcon name={showLetter ? 'drafts' : 'sticky_note_2'} size={16} />
+          <span>{showLetter ? 'ปิดโน้ต' : 'โน้ตหมายเหตุ'}</span>
+        </button>
+
         <PixelSceneBanner ownedUpgrades={ownedUpgrades} />
 
         <div className="title-screen-body">
@@ -73,29 +88,15 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               {hasSavedProgress ? `Continue Investigation (Day ${day})` : 'Tap to Play'}
             </button>
 
-            <div className="title-secondary-row">
-              {hasSavedProgress && !confirmReset && (
-                <button
-                  type="button"
-                  className="pixel-btn pixel-btn-sm pixel-btn-slate"
-                  onClick={() => setConfirmReset(true)}
-                >
-                  <PixelIcon name="restart_alt" size={16} /> New Game (เริ่มใหม่)
-                </button>
-              )}
-
+            {hasSavedProgress && !confirmReset && (
               <button
                 type="button"
                 className="pixel-btn pixel-btn-sm pixel-btn-slate"
-                onClick={() => {
-                  playPixelSfx('click', soundEnabled);
-                  setShowLetter((prev) => !prev);
-                }}
+                onClick={() => setConfirmReset(true)}
               >
-                <PixelIcon name={showLetter ? 'drafts' : 'mail'} size={16} />
-                {showLetter ? 'เก็บจดหมายหมายเหตุ' : 'กล่องจดหมายหมายเหตุ'}
+                <PixelIcon name="restart_alt" size={16} /> New Game (เริ่มใหม่)
               </button>
-            </div>
+            )}
 
             {confirmReset && (
               <div className="title-reset-confirm">
