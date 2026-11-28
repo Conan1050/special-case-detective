@@ -114,6 +114,11 @@ export const CASES_BATCH_2: DetectiveCase[] = [
         toeicPart: 5,
         acquisitionSource: 'suspect',
         acquisitionLabelThai: '🗣️ ได้จากการสอบปากคำ Julian / Nina',
+        grammarPostIt: {
+          title: 'Collocation: be + Adj + from',
+          structure: 'be [ ___ ] from (ได้รับการยกเว้นจาก...)',
+          signalWords: 'diplomatic cargo, X-ray inspection',
+        },
         evidenceText:
           'Customs Declaration Form #88B:\n"All diplomatic cargo is [ ________ ] from standard X-ray inspection under Treaty 12."',
         promptThai: 'คำใดแปลว่า "ได้รับการยกเว้น" จากการตรวจค้นตามปกติ?',
@@ -139,6 +144,11 @@ export const CASES_BATCH_2: DetectiveCase[] = [
         voiceGender: 'male',
         acquisitionSource: 'hq',
         acquisitionLabelThai: '🏛️ เบิกเทปดักฟังจากศุลกากร (HQ)',
+        grammarPostIt: {
+          title: 'Listening: ตำแหน่ง & คำสั่ง (UK)',
+          structure: 'As a [ตำแหน่ง], I can clear...',
+          signalWords: 'Zone C, Friday, trade attaché',
+        },
         audioScript:
           'Listen carefully. Keep that crate in Zone C until Friday. As a trade attaché, I can clear the customs paperwork without any trouble.',
         evidenceText: 'กดปุ่ม Play เพื่อฟังเทปดักฟังจากคลังสินค้า (สำเนียง UK)',
@@ -167,6 +177,11 @@ export const CASES_BATCH_2: DetectiveCase[] = [
         toeicPart: 6,
         acquisitionSource: 'suspect',
         acquisitionLabelThai: '🗣️ ได้จากการสอบปากคำ Nina / Julian',
+        grammarPostIt: {
+          title: 'Preposition Phrase (สำนวนตายตัว)',
+          structure: 'Regardless + [บุพบท] + Noun',
+          signalWords: 'Regardless [ ___ ] diplomatic status',
+        },
         evidenceText:
           'Regulation 4.2:\n"Regardless [ ________ ] diplomatic status, undeclared antiques will be confiscated immediately."',
         promptThai: 'คำบุพบทใดใช้คู่กับ "Regardless" เพื่อแปลว่า "โดยไม่คำนึงถึง"?',
@@ -289,6 +304,11 @@ export const CASES_BATCH_2: DetectiveCase[] = [
         toeicPart: 5,
         acquisitionSource: 'hq',
         acquisitionLabelThai: '🏛️ เบิกรายงานห้องแล็บจาก (HQ)',
+        grammarPostIt: {
+          title: 'Part of Speech: Adv ขยาย Adj',
+          structure: 'was + Adv (-ly) + Adj (identical)',
+          signalWords: 'identical (adj.) อยู่ด้านหลังช่องว่าง',
+        },
         evidenceText:
           'Lab Note:\n"The white powder hidden inside the coffee sacks was [ ________ ] identical to synthetic narcotics."',
         promptThai: 'คำใดวางหน้าคำคุณศัพท์ "identical" เพื่อขยายความว่า "เหมือนกันในทางเคมี"?',
@@ -313,6 +333,11 @@ export const CASES_BATCH_2: DetectiveCase[] = [
         voiceGender: 'male',
         acquisitionSource: 'hq',
         acquisitionLabelThai: '🏛️ เบิกเทปสายลับจาก (HQ)',
+        grammarPostIt: {
+          title: 'Listening: จับประธานผู้กระทำ (AU)',
+          structure: 'The [ตำแหน่ง] signed off... but she swapped...',
+          signalWords: 'lab inspector, manifests, midnight',
+        },
         audioScript:
           'Mate, listen up. The lab inspector signed off on twenty sealed crates labeled organic roast, but she swapped the manifests after midnight.',
         evidenceText: 'กดปุ่ม Play เพื่อฟังเสียงสายลับจากท่าเรือ (สำเนียง AU)',
@@ -341,6 +366,11 @@ export const CASES_BATCH_2: DetectiveCase[] = [
         toeicPart: 7,
         acquisitionSource: 'suspect',
         acquisitionLabelThai: '🗣️ ได้จากการสอบปากคำ Brock / Helena',
+        grammarPostIt: {
+          title: 'Reading: คำคุณศัพท์หลัง remain',
+          structure: 'remains + Adj (คงสภาพเป็น...)',
+          signalWords: 'lab seal remains intact',
+        },
         evidenceText:
           'Encrypted Note:\n"Batch #404 will depart on Pier 9. Make sure the lab seal remains intact until the buyer confirms payment."',
         promptThai: 'คำว่า "intact" ในข้อความนี้หมายความว่าอย่างไร?',
@@ -478,6 +508,11 @@ export const CASES_BATCH_2: DetectiveCase[] = [
         toeicPart: 5,
         acquisitionSource: 'hq',
         acquisitionLabelThai: '🏛️ เบิกรายงานนิติเวชจาก (HQ)',
+        grammarPostIt: {
+          title: 'Past Perfect Tense (เกิดก่อนอีกเหตุการณ์)',
+          structure: 'By the time + S + V.2, S + had + V.3',
+          signalWords: 'By the time the police arrived...',
+        },
         evidenceText:
           'Forensic Report:\n"By the time the police arrived at 10:00 PM, the culprit [ ________ ] the secret passage."',
         promptThai: 'เหตุการณ์ "คนร้ายหนีไปก่อนที่ตำรวจจะมาถึง" ต้องใช้ Past Perfect Tense ข้อใดถูกต้อง?',
@@ -500,6 +535,11 @@ export const CASES_BATCH_2: DetectiveCase[] = [
         toeicPart: 6,
         acquisitionSource: 'suspect',
         acquisitionLabelThai: '🗣️ ได้จากการสอบปากคำ Sebastian / Evelyn',
+        grammarPostIt: {
+          title: 'Part of Speech: Adj + Noun',
+          structure: 'your + financial (adj.) + [Noun]',
+          signalWords: 'financial [ ___ ] public',
+        },
         evidenceText:
           'Torn Letter:\n"Unless you sign the revised will, I will make your financial [ ________ ] public."',
         promptThai: 'หลังคำคุณศัพท์ "financial" ต้องตามด้วยคำนาม (Noun) คำใดแปลว่า "การฉ้อฉล/ความผิดปกติ"?',
@@ -524,6 +564,11 @@ export const CASES_BATCH_2: DetectiveCase[] = [
         voiceGender: 'male',
         acquisitionSource: 'hq',
         acquisitionLabelThai: '🏛️ เบิกเทปกล้องวงจรปิดจาก (HQ)',
+        grammarPostIt: {
+          title: 'Listening: จับเสียงสิ่งของ (UK)',
+          structure: 'clink of [สิ่งของ 1] and [สิ่งของ 2]',
+          signalWords: 'butler pantry stairs, tea tray, master key',
+        },
         audioScript:
           'At nine fifty PM, footsteps hurried down the butler pantry stairs, followed by a quiet clink of a silver tea tray and a master key.',
         evidenceText: 'กดปุ่ม Play เพื่อฟังเสียงจากไมโครโฟนโถงทางเดินเวลา 21:50 น. (สำเนียง UK)',

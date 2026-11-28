@@ -114,6 +114,11 @@ export const CASES_BATCH_1: DetectiveCase[] = [
         toeicPart: 5,
         acquisitionSource: 'suspect',
         acquisitionLabelThai: '🗣️ ได้จากการสอบปากคำ Mina Park',
+        grammarPostIt: {
+          title: 'Part of Speech: Adverb (-ly)',
+          structure: 'Verb + Object + Adv (-ly)',
+          signalWords: 'verify (v.) + ... → ขยายกริยา',
+        },
         evidenceText:
           'Subject: URGENT ACCOUNT UPDATE\n"Please verify your login credentials [ ________ ] to avoid account suspension."',
         promptThai: 'แฮกเกอร์เขียนอีเมลปลอมตกหล่นคำวิเศษณ์ (Adverb) เพื่อขยายกริยา "verify" ควรเติมคำใดให้ถูกต้องตามหลัก Part of Speech?',
@@ -138,6 +143,11 @@ export const CASES_BATCH_1: DetectiveCase[] = [
         accent: 'US',
         acquisitionSource: 'hq',
         acquisitionLabelThai: '🏛️ เบิกไฟล์จากกรมตำรวจ (HQ)',
+        grammarPostIt: {
+          title: 'Listening: จับบุคคล & เวลา',
+          structure: 'Who + accessed + Where + at Time',
+          signalWords: 'auditor, 11:15 PM, hotel VPN',
+        },
         audioScript:
           'Hey, this is an automated log alert. An unauthorized external auditor accessed the main database at eleven fifteen PM using a temporary hotel VPN.',
         evidenceText: 'กดปุ่ม Play เพื่อฟังบันทึกเสียงระบบแจ้งเตือนอัตโนมัติ (สำเนียง US)',
@@ -166,6 +176,11 @@ export const CASES_BATCH_1: DetectiveCase[] = [
         toeicPart: 5,
         acquisitionSource: 'suspect',
         acquisitionLabelThai: '🗣️ ได้จากการสอบปากคำ Victor Vance',
+        grammarPostIt: {
+          title: 'Vocabulary: กริยา + Object',
+          structure: 'will + V.inf (กริยาช่อง 1) + access logs',
+          signalWords: 'before midnight, nobody can trace',
+        },
         evidenceText:
           'Unknown User: "Don\'t worry, I will [ ________ ] all the server access logs before midnight so nobody can trace me."',
         promptThai: 'คำศัพท์ใดแปลว่า "ลบ / ทำให้หายไป" ได้ตรงบริบทของคนร้ายมากที่สุด?',
@@ -288,6 +303,11 @@ export const CASES_BATCH_1: DetectiveCase[] = [
         toeicPart: 5,
         acquisitionSource: 'suspect',
         acquisitionLabelThai: '🗣️ ได้จากการสอบปากคำ Claire Bennett',
+        grammarPostIt: {
+          title: 'Past Simple Tense (อดีตที่จบแล้ว)',
+          structure: 'S + V.2 (กริยาช่อง 2)',
+          signalWords: 'yesterday afternoon',
+        },
         evidenceText:
           'Memo Date: Yesterday, 14:30\n"The senior accountant [ ________ ] the wire transfer of $45,000 yesterday afternoon."',
         promptThai: 'สังเกตคำบอกเวลา "yesterday afternoon" ควรเลือกกริยา Tense ใดให้ถูกต้อง?',
@@ -310,6 +330,11 @@ export const CASES_BATCH_1: DetectiveCase[] = [
         toeicPart: 6,
         acquisitionSource: 'suspect',
         acquisitionLabelThai: '🗣️ ได้จากการสอบปากคำ Arthur Lin / Claire',
+        grammarPostIt: {
+          title: 'Part of Speech: Noun หลัง Preposition',
+          structure: 'Preposition (upon) + Noun + of ...',
+          signalWords: 'upon [ ___ ] of this invoice',
+        },
         evidenceText:
           'Invoice #9921 — Apex Supplies Ltd.\n"All consulting services must be paid in full upon [ ________ ] of this invoice."',
         promptThai: 'หลังคำบุพบท "upon" ต้องตามด้วยคำนาม (Noun) ข้อใดคือคำนามที่ถูกต้อง?',
@@ -334,6 +359,11 @@ export const CASES_BATCH_1: DetectiveCase[] = [
         voiceGender: 'female',
         acquisitionSource: 'hq',
         acquisitionLabelThai: '🏛️ เบิกไฟล์เสียงจากธนาคาร (HQ)',
+        grammarPostIt: {
+          title: 'Listening: ปลายทางโอนเงิน',
+          structure: 'was routed to + [บัญชีปลายทาง]',
+          signalWords: 'personal offshore account, C. Bennett',
+        },
         audioScript:
           'Hello, this is Metro Bank fraud desk. The forty-five thousand dollar transfer was routed to a personal offshore account registered under C. Bennett.',
         evidenceText: 'กดปุ่ม Play เพื่อฟังรายงานจากฝ่ายป้องกันทุจริตของธนาคาร (สำเนียง US)',

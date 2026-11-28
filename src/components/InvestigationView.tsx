@@ -94,6 +94,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
   const [showLiveSubtitles, setShowLiveSubtitles] = useState<boolean>(true);
   const [audioRate, setAudioRate] = useState<number>(0.95);
   const [showGrammarGuide, setShowGrammarGuide] = useState<boolean>(false);
+  const [collapsedPostIts, setCollapsedPostIts] = useState<Record<string, boolean>>({});
   const [accusedSuspectId, setAccusedSuspectId] = useState<string | null>(null);
   const [verdictResult, setVerdictResult] = useState<'won' | 'lost' | null>(null);
 
@@ -704,6 +705,40 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                       {ch.toeicPart && <span className="part-tag">TOEIC Part {ch.toeicPart}</span>}
                     </div>
                   </div>
+
+                  {/* Post-it Grammar / Tense Sticky Note */}
+                  {ch.grammarPostIt && (
+                    <div className="evidence-postit">
+                      <div className="evidence-postit-head">
+                        <span className="evidence-postit-title">
+                          <span className="sticky-pin-dot" aria-hidden="true" />
+                          <PixelIcon name="sticky_note_2" size={15} /> Post-it: {ch.grammarPostIt.title}
+                        </span>
+                        <button
+                          type="button"
+                          className="evidence-postit-toggle"
+                          onClick={() =>
+                            setCollapsedPostIts((prev) => ({
+                              ...prev,
+                              [ch.id]: !prev[ch.id],
+                            }))
+                          }
+                        >
+                          {collapsedPostIts[ch.id] ? 'เปิดดูโครงสร้าง' : 'พับเก็บ'}
+                        </button>
+                      </div>
+                      {!collapsedPostIts[ch.id] && (
+                        <div className="evidence-postit-body">
+                          <div>
+                            <strong>โครงสร้าง:</strong> {ch.grammarPostIt.structure}
+                          </div>
+                          <div>
+                            <strong>จุดสังเกต:</strong> {ch.grammarPostIt.signalWords}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
 
                   {/* Audio Player for Listening Challenges */}
                   {ch.audioScript && (

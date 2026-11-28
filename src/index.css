@@ -1815,3 +1815,49 @@ body {
     justify-content: flex-end;
   }
 }
+
+/* Post-it Grammar/Tense Sticky Note on Evidence Cards */
+.evidence-postit {
+  background: #fef08a;
+  color: #422006;
+  border: 2px solid #2a1d17;
+  box-shadow: 3px 3px 0 #090d16;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+}
+
+.evidence-postit-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.evidence-postit-title {
+  font-weight: 700;
+  font-size: 0.88rem;
+  display: inline-flex;
+  align-items: center;
+}
+
+.evidence-postit-toggle {
+  background: #fde047;
+  color: #422006;
+  border: 2px solid #713f12;
+  padding: 2px 8px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.evidence-postit-body {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 2px dashed #ca8a04;
+  font-size: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}

@@ -111,6 +111,11 @@ export interface EvidenceChallenge {
   clueUnlockedThai: string;
   acquisitionSource?: 'suspect' | 'hq';
   acquisitionLabelThai?: string;
+  grammarPostIt?: {
+    title: string;
+    structure: string;
+    signalWords: string;
+  };
 }
 
 export interface DetectiveCase {
