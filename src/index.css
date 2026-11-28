@@ -1161,3 +1161,45 @@ body {
 .material-symbols-sharp.pixel-icon-filled {
   font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
 }
+
+/* Cold Cases Archive Drawer */
+.archive-section-title {
+  margin: 8px 0 8px 0;
+  color: var(--gold);
+  font-size: 0.95rem;
+}
+
+.archive-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.archive-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: #0f172a;
+  border: 2px solid #475569;
+  padding: 10px 12px;
+}
+
+.archive-card-closed {
+  border-color: #10b981;
+  background: #052e22;
+}
+
+.archive-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.archive-card-meta {
+  font-size: 0.82rem;
+  color: #cbd5e1;
+}

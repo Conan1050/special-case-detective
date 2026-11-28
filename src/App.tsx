@@ -31,6 +31,11 @@ function getInitialProgress(): PlayerProgress {
     if (raw) {
       try {
         const parsed = JSON.parse(raw) as Partial<PlayerProgress>;
+        const dailyIds = parsed.dailyBoardCaseIds ?? pickDailyBoardCases(1, []);
+        const solvedIds = parsed.solvedCaseIds ?? [];
+        const encountered = Array.from(
+          new Set([...(parsed.encounteredCaseIds ?? []), ...dailyIds, ...solvedIds])
+        );
         return {
           day: parsed.day ?? 1,
           xp: parsed.xp ?? 0,
@@ -39,8 +44,9 @@ function getInitialProgress(): PlayerProgress {
           ownedUpgrades: parsed.ownedUpgrades ?? [],
           coffeeShieldUsedDay: parsed.coffeeShieldUsedDay ?? 0,
           catHintUsedDay: parsed.catHintUsedDay ?? -1,
-          solvedCaseIds: parsed.solvedCaseIds ?? [],
-          dailyBoardCaseIds: parsed.dailyBoardCaseIds ?? pickDailyBoardCases(1, []),
+          solvedCaseIds: solvedIds,
+          dailyBoardCaseIds: dailyIds,
+          encounteredCaseIds: encountered,
           savedVocab: parsed.savedVocab ?? [],
           soundEnabled: parsed.soundEnabled ?? true,
         };
@@ -49,6 +55,7 @@ function getInitialProgress(): PlayerProgress {
       }
     }
   }
+  const initialDaily = pickDailyBoardCases(1, [], 3, 2);
   return {
     day: 1,
     xp: 0,
@@ -58,7 +65,8 @@ function getInitialProgress(): PlayerProgress {
     coffeeShieldUsedDay: 0,
     catHintUsedDay: -1,
     solvedCaseIds: [],
-    dailyBoardCaseIds: pickDailyBoardCases(1, [], 3, 2),
+    dailyBoardCaseIds: initialDaily,
+    encounteredCaseIds: initialDaily,
     savedVocab: [],
     soundEnabled: true,
   };
@@ -81,6 +89,23 @@ export function App() {
       .filter((c): c is DetectiveCase => Boolean(c));
   }, [progress.dailyBoardCaseIds]);
 
+  const coldCases = useMemo(() => {
+    return progress.encounteredCaseIds
+      .filter(
+        (id) =>
+          !progress.solvedCaseIds.includes(id) &&
+          !progress.dailyBoardCaseIds.includes(id)
+      )
+      .map((id) => ALL_CASES.find((c) => c.id === id))
+      .filter((c): c is DetectiveCase => Boolean(c));
+  }, [progress.encounteredCaseIds, progress.solvedCaseIds, progress.dailyBoardCaseIds]);
+
+  const closedCases = useMemo(() => {
+    return progress.solvedCaseIds
+      .map((id) => ALL_CASES.find((c) => c.id === id))
+      .filter((c): c is DetectiveCase => Boolean(c));
+  }, [progress.solvedCaseIds]);
+
   const activeCase = useMemo(() => {
     if (!activeCaseId) return null;
     return ALL_CASES.find((c) => c.id === activeCaseId) ?? null;
@@ -100,10 +125,19 @@ export function App() {
       const nextDay = prev.day + 1;
       const count = prev.ownedUpgrades.includes('big_board') ? 4 : 3;
       const rank = getRankInfo(prev.xp).current;
+      const nextBoard = pickDailyBoardCases(
+        nextDay,
+        prev.solvedCaseIds,
+        count,
+        rank.maxDifficulty
+      );
       return {
         ...prev,
         day: nextDay,
-        dailyBoardCaseIds: pickDailyBoardCases(nextDay, prev.solvedCaseIds, count, rank.maxDifficulty),
+        dailyBoardCaseIds: nextBoard,
+        encounteredCaseIds: Array.from(
+          new Set([...prev.encounteredCaseIds, ...prev.dailyBoardCaseIds, ...nextBoard])
+        ),
       };
     });
   };
@@ -243,6 +277,8 @@ export function App() {
             skillXp={progress.skillXp}
             ownedUpgrades={progress.ownedUpgrades}
             dailyCases={dailyCases}
+            coldCases={coldCases}
+            closedCases={closedCases}
             solvedCaseIds={progress.solvedCaseIds}
             savedVocab={progress.savedVocab}
             activeDrawer={activeDrawer}

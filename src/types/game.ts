@@ -140,6 +140,7 @@ export interface PlayerProgress {
   catHintUsedDay: number;
   solvedCaseIds: string[];
   dailyBoardCaseIds: string[];
+  encounteredCaseIds: string[];
   savedVocab: VocabNote[];
   soundEnabled: boolean;
 }
