@@ -10,6 +10,7 @@ import type {
 } from '../types/game';
 import { playPixelSfx, speakEvidenceAudio, stopEvidenceAudio } from '../utils/audio';
 import { InteractiveEnglishText } from './InteractiveEnglishText';
+import { LiveSubtitleBox } from './LiveSubtitleBox';
 import { PixelAvatar } from './PixelAvatar';
 import { PixelIcon } from './PixelIcon';
 
@@ -85,6 +86,8 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
   const [eliminatedMap, setEliminatedMap] = useState<Record<string, number[]>>({});
   const [earnedSkillXp, setEarnedSkillXp] = useState<Partial<SkillXpMap>>({});
   const [speakingId, setSpeakingId] = useState<string | null>(null);
+  const [activeWordIndex, setActiveWordIndex] = useState<number>(-1);
+  const [showLiveSubtitles, setShowLiveSubtitles] = useState<boolean>(true);
   const [audioRate, setAudioRate] = useState<number>(0.95);
   const [showGrammarGuide, setShowGrammarGuide] = useState<boolean>(false);
   const [accusedSuspectId, setAccusedSuspectId] = useState<string | null>(null);
@@ -114,20 +117,25 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
     if (speakingId === key) {
       stopEvidenceAudio();
       setSpeakingId(null);
+      setActiveWordIndex(-1);
       return;
     }
     setSpeakingId(key);
+    setActiveWordIndex(0);
     const ok = speakEvidenceAudio(
       opt.responseEnglish,
       opt.accent ?? 'US',
       audioRate,
       () => {
         setSpeakingId(null);
+        setActiveWordIndex(-1);
       },
-      selectedSuspect?.gender ?? 'neutral'
+      selectedSuspect?.gender ?? 'neutral',
+      (idx) => setActiveWordIndex(idx)
     );
     if (!ok) {
       setSpeakingId(null);
+      setActiveWordIndex(-1);
       setAudioNotice(true);
     } else {
       setAudioNotice(false);
@@ -487,6 +495,13 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                       gender={selectedSuspect.gender ?? 'neutral'}
                     />
                   </p>
+                  {speakingId === `dlg-${activeDialogue.option.id}` && showLiveSubtitles && (
+                    <LiveSubtitleBox
+                      text={activeDialogue.option.responseEnglish}
+                      activeWordIndex={activeWordIndex}
+                      isPlaying={true}
+                    />
+                  )}
                   {audioNotice && (
                     <p className="dialogue-th" style={{ color: '#fcd34d' }}>
                       * อุปกรณ์นี้ไม่รองรับเสียงสังเคราะห์ (TTS) สามารถกดจิ้มคำศัพท์เพื่อแปลหรืออ่านข้อความแทนได้ครับ
@@ -669,7 +684,22 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                         >
                           ความเร็ว: {audioRate === 0.95 ? '1.0x ปกติ' : '0.75x ช้า'}
                         </button>
+                        <button
+                          type="button"
+                          className="pixel-btn pixel-btn-sm pixel-btn-slate"
+                          onClick={() => setShowLiveSubtitles((s) => !s)}
+                        >
+                          <PixelIcon name="subtitles" size={14} />
+                          ซับทีละคำ: {showLiveSubtitles ? 'เปิด' : 'ปิด'}
+                        </button>
                       </div>
+                      {speakingId === ch.id && showLiveSubtitles && (
+                        <LiveSubtitleBox
+                          text={ch.audioScript}
+                          activeWordIndex={activeWordIndex}
+                          isPlaying={true}
+                        />
+                      )}
                       {isSolved && (
                         <div className="transcript-reveal">
                           <strong>

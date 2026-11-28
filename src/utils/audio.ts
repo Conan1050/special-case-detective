@@ -130,7 +130,8 @@ export function speakEvidenceAudio(
   accent: AccentType = 'US',
   rate = 0.95,
   onEnd?: () => void,
-  gender: VoiceGender = 'neutral'
+  gender: VoiceGender = 'neutral',
+  onWordIndex?: (wordIdx: number) => void
 ): boolean {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
     return false;
@@ -182,13 +183,62 @@ export function speakEvidenceAudio(
   utterance.pitch = pitch;
   utterance.volume = 1;
 
+  // Precompute word start character offsets for boundary mapping
+  const wordStarts: number[] = [];
+  const wordRegex = /\S+/g;
+  let m: RegExpExecArray | null;
+  while ((m = wordRegex.exec(text)) !== null) {
+    wordStarts.push(m.index);
+  }
+
   let finished = false;
+  let boundarySupported = false;
+  let fallbackWordIdx = 0;
+  let fallbackInterval: number | undefined;
+
   const finishOnce = () => {
     if (finished) return;
     finished = true;
     window.clearTimeout(fallbackTimer);
+    if (fallbackInterval !== undefined) {
+      window.clearInterval(fallbackInterval);
+    }
+    onWordIndex?.(-1);
     onEnd?.();
   };
+
+  if (onWordIndex && wordStarts.length > 0) {
+    onWordIndex(0);
+    utterance.onboundary = (event: SpeechSynthesisEvent) => {
+      if (finished) return;
+      if (typeof event.charIndex === 'number') {
+        boundarySupported = true;
+        if (fallbackInterval !== undefined) {
+          window.clearInterval(fallbackInterval);
+          fallbackInterval = undefined;
+        }
+        let idx = 0;
+        for (let i = 0; i < wordStarts.length; i++) {
+          if (wordStarts[i] <= event.charIndex) {
+            idx = i;
+          } else {
+            break;
+          }
+        }
+        onWordIndex(idx);
+      }
+    };
+
+    // Fallback timed word progression for browsers/mobile where onboundary doesn't fire
+    const msPerWord = Math.max(180, Math.round(360 / Math.max(0.5, rate)));
+    fallbackInterval = window.setInterval(() => {
+      if (finished || boundarySupported) return;
+      fallbackWordIdx += 1;
+      if (fallbackWordIdx < wordStarts.length) {
+        onWordIndex(fallbackWordIdx);
+      }
+    }, msPerWord);
+  }
 
   // Safety timeout in case mobile browsers miss onend
   const estimatedMs = Math.max(4000, Math.min(25000, text.length * 95));

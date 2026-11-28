@@ -1615,3 +1615,122 @@ body {
   align-items: center;
   gap: 8px;
 }
+
+/* Live Word-by-Word Subtitles */
+.live-subtitle-box {
+  margin-top: 10px;
+  background: #090d16;
+  border: 2px solid var(--amber);
+  padding: 10px 12px;
+}
+
+.live-subtitle-label {
+  font-size: 0.78rem;
+  color: var(--gold);
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.live-subtitle-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  line-height: 1.6;
+}
+
+.sub-word {
+  color: #64748b;
+  padding: 1px 4px;
+  transition: background-color 0.08s ease, color 0.08s ease;
+}
+
+.sub-word-spoken {
+  color: #e2e8f0;
+}
+
+.sub-word-active {
+  background: #facc15;
+  color: #090d16;
+  font-weight: 700;
+}
+
+/* Chief Starter Case Tutorial Upgrades */
+.tutorial-wide-card {
+  max-width: 640px;
+}
+
+.tutorial-chief-strip {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  background: #0f172a;
+  border: 3px solid #334155;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+
+.tutorial-chief-name {
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin-bottom: 4px;
+}
+
+.tutorial-body-left {
+  margin: 0;
+  color: #e2e8f0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.tutorial-step-box {
+  background: #172033;
+  border: 2px solid #475569;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.tutorial-bullet-list {
+  margin: 0;
+  padding-left: 20px;
+  color: #e2e8f0;
+  font-size: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tutorial-demo-label {
+  color: #fcd34d;
+  font-weight: 700;
+  font-size: 0.88rem;
+  margin-bottom: 8px;
+}
+
+.tutorial-demo-quote {
+  background: var(--paper-cream);
+  color: var(--ink-dark);
+  border: 2px solid var(--paper-border);
+  padding: 10px 12px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.tutorial-demo-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+}
+
+.tutorial-mini-note {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #94a3b8;
+}
+
+@media (max-width: 640px) {
+  .tutorial-chief-strip {
+    flex-direction: column;
+    text-align: center;
+  }
+}
