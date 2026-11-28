@@ -135,7 +135,7 @@ export const CASES_BATCH_1: DetectiveCase[] = [
         acquisitionLabelThai: '🏛️ เบิกไฟล์จากกรมตำรวจ (HQ)',
         audioScript:
           'Hey, this is an automated log alert. An unauthorized external auditor accessed the main database at eleven fifteen PM using a temporary hotel VPN.',
-        evidenceText: '🔊 กดปุ่ม Play เพื่อฟังบันทึกเสียงระบบแจ้งเตือนอัตโนมัติ (สำเนียง US)',
+        evidenceText: 'กดปุ่ม Play เพื่อฟังบันทึกเสียงระบบแจ้งเตือนอัตโนมัติ (สำเนียง US)',
         promptThai: 'จากไฟล์เสียง ระบบตรวจพบว่าใครเป็นผู้เข้าถึงฐานข้อมูลหลักในเวลา 23:15 น.?',
         options: [
           'พนักงานรักษาความปลอดภัยกะดึก',
@@ -327,7 +327,7 @@ export const CASES_BATCH_1: DetectiveCase[] = [
         acquisitionLabelThai: '🏛️ เบิกไฟล์เสียงจากธนาคาร (HQ)',
         audioScript:
           'Hello, this is Metro Bank fraud desk. The forty-five thousand dollar transfer was routed to a personal offshore account registered under C. Bennett.',
-        evidenceText: '🔊 กดปุ่ม Play เพื่อฟังรายงานจากฝ่ายป้องกันทุจริตของธนาคาร (สำเนียง US)',
+        evidenceText: 'กดปุ่ม Play เพื่อฟังรายงานจากฝ่ายป้องกันทุจริตของธนาคาร (สำเนียง US)',
         promptThai: 'ธนาคารแจ้งว่าเงิน $45,000 ถูกโอนไปยังบัญชีปลายทางแบบใด?',
         options: [
           'บัญชีบริษัทซัพพลายเออร์ที่ถูกต้อง',

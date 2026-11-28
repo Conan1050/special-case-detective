@@ -136,7 +136,7 @@ export const CASES_BATCH_2: DetectiveCase[] = [
         acquisitionLabelThai: '🏛️ เบิกเทปดักฟังจากศุลกากร (HQ)',
         audioScript:
           'Listen carefully. Keep that crate in Zone C until Friday. As a trade attaché, I can clear the customs paperwork without any trouble.',
-        evidenceText: '🔊 กดปุ่ม Play เพื่อฟังเทปดักฟังจากคลังสินค้า (สำเนียง UK)',
+        evidenceText: 'กดปุ่ม Play เพื่อฟังเทปดักฟังจากคลังสินค้า (สำเนียง UK)',
         promptThai: 'ผู้พูดในเทปดักฟังมีตำแหน่งอะไร และสั่งให้ทำอะไร?',
         options: [
           'เจ้าหน้าที่ศุลกากร สั่งให้เปิดกล่องตรวจทันที',
@@ -306,7 +306,7 @@ export const CASES_BATCH_2: DetectiveCase[] = [
         acquisitionLabelThai: '🏛️ เบิกเทปสายลับจาก (HQ)',
         audioScript:
           'Mate, listen up. The lab inspector signed off on twenty sealed crates labeled organic roast, but she swapped the manifests after midnight.',
-        evidenceText: '🔊 กดปุ่ม Play เพื่อฟังเสียงสายลับจากท่าเรือ (สำเนียง AU)',
+        evidenceText: 'กดปุ่ม Play เพื่อฟังเสียงสายลับจากท่าเรือ (สำเนียง AU)',
         promptThai: 'สายลับแจ้งว่าใครเป็นคนสลับใบรายการสินค้า (Manifests) หลังเที่ยงคืน?',
         options: [
           'ผู้จัดการโลจิสติกส์ท่าเรือ',
@@ -512,7 +512,7 @@ export const CASES_BATCH_2: DetectiveCase[] = [
         acquisitionLabelThai: '🏛️ เบิกเทปกล้องวงจรปิดจาก (HQ)',
         audioScript:
           'At nine fifty PM, footsteps hurried down the butler pantry stairs, followed by a quiet clink of a silver tea tray and a master key.',
-        evidenceText: '🔊 กดปุ่ม Play เพื่อฟังเสียงจากไมโครโฟนโถงทางเดินเวลา 21:50 น. (สำเนียง UK)',
+        evidenceText: 'กดปุ่ม Play เพื่อฟังเสียงจากไมโครโฟนโถงทางเดินเวลา 21:50 น. (สำเนียง UK)',
         promptThai: 'เสียงเวลา 21:50 น. บ่งชี้ถึงสิ่งของของใครที่ถูกใช้ใกล้ทางลับ?',
         options: [
           'กระเป๋ายาของหมอประจำตัว',
