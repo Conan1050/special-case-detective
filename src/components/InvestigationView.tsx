@@ -60,6 +60,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
     newlyUnlockedTitle?: string;
     newlyUnlockedHqTitle?: string;
   } | null>(null);
+  const [showDialogueThai, setShowDialogueThai] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState<'interrogate' | 'evidence' | 'verdict'>('interrogate');
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
   const [feedbackMap, setFeedbackMap] = useState<Record<string, 'correct' | 'wrong' | 'shielded'>>({});
@@ -135,6 +136,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
       )?.titleThai;
     }
 
+    setShowDialogueThai(false);
     setActiveDialogue({
       suspectId,
       option: opt,
@@ -378,14 +380,10 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                       className={`interrogation-q-btn ${isAsked ? 'interrogation-q-asked' : ''}`}
                       onClick={() => handleAskQuestion(selectedSuspect.id, opt)}
                     >
-                      <div className="q-tone-row">
-                        <span className="q-tone-badge">โทน: {opt.toneThai}</span>
-                        {opt.isRecommended && (
-                          <span className="q-rec-badge">✨ คำถามเหมาะกับบริบท</span>
-                        )}
+                      <div className="q-tone-row" style={{ width: '100%', justifyContent: 'space-between' }}>
+                        <span>{opt.questionEnglish}</span>
                         {isAsked && <span className="q-asked-badge">✓ ถามแล้ว</span>}
                       </div>
-                      <span>{opt.questionEnglish}</span>
                     </button>
                   );
                 })}
@@ -396,18 +394,29 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                 <div className="dialogue-response-box">
                   <div className="dialogue-speaker-row">
                     <strong>💬 คำให้การของ {selectedSuspect.name}:</strong>
-                    <button
-                      type="button"
-                      className="pixel-btn pixel-btn-sm pixel-btn-amber"
-                      onClick={() => handlePlayDialogueAudio(activeDialogue.option)}
-                    >
-                      {speakingId === `dlg-${activeDialogue.option.id}`
-                        ? '⏹️ หยุดเสียง'
-                        : `🔊 ฟังเสียง (${activeDialogue.option.accent ?? 'US'})`}
-                    </button>
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        className="pixel-btn pixel-btn-sm pixel-btn-slate"
+                        onClick={() => setShowDialogueThai((prev) => !prev)}
+                      >
+                        {showDialogueThai ? '🙈 ซ่อนคำแปล' : '📖 แปลไทย'}
+                      </button>
+                      <button
+                        type="button"
+                        className="pixel-btn pixel-btn-sm pixel-btn-amber"
+                        onClick={() => handlePlayDialogueAudio(activeDialogue.option)}
+                      >
+                        {speakingId === `dlg-${activeDialogue.option.id}`
+                          ? '⏹️ หยุดเสียง'
+                          : `🔊 ฟังเสียง (${activeDialogue.option.accent ?? 'US'})`}
+                      </button>
+                    </div>
                   </div>
                   <p className="dialogue-en">"{activeDialogue.option.responseEnglish}"</p>
-                  <p className="dialogue-th">({activeDialogue.option.responseThai})</p>
+                  {showDialogueThai && (
+                    <p className="dialogue-th">({activeDialogue.option.responseThai})</p>
+                  )}
 
                   {activeDialogue.newlyUnlockedTitle && (
                     <div className="unlock-toast">
