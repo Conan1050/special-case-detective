@@ -677,6 +677,49 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
             </p>
           )}
 
+          {/* Reviewed Evidence & Unlocked Clues Summary */}
+          <div className="verdict-clues-summary">
+            <h4 className="verdict-subhead">
+              📋 หลักฐานที่ตรวจผ่านแล้ว ({solvedChallengeIds.length} / {activeCase.challenges.length})
+            </h4>
+            {solvedChallengeIds.length === 0 ? (
+              <p className="dialogue-th" style={{ margin: 0 }}>
+                ยังไม่มีหลักฐานที่ตรวจผ่าน — ไปที่แท็บ &quot;2. โต๊ะตรวจหลักฐาน&quot; เพื่อไขปริศนาหลักฐานก่อนครับ
+              </p>
+            ) : (
+              <div className="verdict-clues-list">
+                {activeCase.challenges
+                  .filter((ch) => solvedChallengeIds.includes(ch.id))
+                  .map((ch) => (
+                    <div key={ch.id} className="verdict-clue-card">
+                      <div className="verdict-clue-top">
+                        <strong>
+                          {EVIDENCE_ICON[ch.evidenceType]} {ch.titleThai}
+                        </strong>
+                        {ch.acquisitionLabelThai && (
+                          <span className="acquisition-badge">{ch.acquisitionLabelThai}</span>
+                        )}
+                      </div>
+                      <div className="verdict-clue-text">🔓 {ch.clueUnlockedThai}</div>
+                    </div>
+                  ))}
+              </div>
+            )}
+          </div>
+
+          {/* Quick Suspect Alibi Cross-Reference */}
+          <div className="verdict-suspects-ref">
+            <h4 className="verdict-subhead">🕵️‍♂️ เทียบคำอ้าง (Alibis) ของผู้ต้องสงสัย</h4>
+            <div className="verdict-alibi-grid">
+              {activeCase.suspects.map((s) => (
+                <div key={s.id} className="verdict-alibi-item">
+                  <strong>{s.name}</strong> <span className="q-tone-badge">{s.role}</span>
+                  <div className="verdict-alibi-text">&quot;{s.alibiThai}&quot;</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
           <div className="accuse-buttons-row">
             {activeCase.suspects.map((s) => (
               <button

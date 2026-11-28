@@ -1078,3 +1078,62 @@ body {
   text-align: center;
   padding: 24px 16px;
 }
+
+.verdict-clues-summary,
+.verdict-suspects-ref {
+  background: #0f172a;
+  border: 2px solid #475569;
+  padding: 12px;
+  margin-bottom: 14px;
+}
+
+.verdict-subhead {
+  margin: 0 0 10px 0;
+  color: var(--gold);
+  font-size: 0.96rem;
+}
+
+.verdict-clues-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.verdict-clue-card {
+  background: #052e22;
+  border: 2px solid #10b981;
+  padding: 8px 10px;
+}
+
+.verdict-clue-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+  color: #f8fafc;
+}
+
+.verdict-clue-text {
+  color: #d1fae5;
+  font-size: 0.9rem;
+}
+
+.verdict-alibi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+}
+
+.verdict-alibi-item {
+  background: #1e293b;
+  border: 2px solid #334155;
+  padding: 8px 10px;
+  font-size: 0.86rem;
+}
+
+.verdict-alibi-text {
+  color: #cbd5e1;
+  margin-top: 4px;
+}
