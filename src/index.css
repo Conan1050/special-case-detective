@@ -1754,14 +1754,11 @@ body {
 }
 
 .chief-coach-bar {
-  position: fixed;
-  bottom: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: calc(100% - 24px);
-  max-width: 780px;
+  position: sticky;
+  top: 10px;
+  width: 100%;
   z-index: 95;
-  pointer-events: none;
+  margin-bottom: 12px;
 }
 
 .chief-coach-inner {

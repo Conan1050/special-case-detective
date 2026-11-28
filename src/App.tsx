@@ -289,6 +289,19 @@ export function App() {
       </header>
 
       <main className="game-main">
+        {tutorialStep !== null && (
+          <ChiefCoachBar
+            step={tutorialStep}
+            onSkip={() => {
+              playPixelSfx('click', progress.soundEnabled);
+              setTutorialStep(null);
+            }}
+            onFinish={() => {
+              playPixelSfx('correct', progress.soundEnabled);
+              setTutorialStep(null);
+            }}
+          />
+        )}
         {activeCase ? (
           <InvestigationView
             activeCase={activeCase}
@@ -341,20 +354,6 @@ export function App() {
           />
         )}
       </main>
-
-      {tutorialStep !== null && (
-        <ChiefCoachBar
-          step={tutorialStep}
-          onSkip={() => {
-            playPixelSfx('click', progress.soundEnabled);
-            setTutorialStep(null);
-          }}
-          onFinish={() => {
-            playPixelSfx('correct', progress.soundEnabled);
-            setTutorialStep(null);
-          }}
-        />
-      )}
     </div>
   );
 }

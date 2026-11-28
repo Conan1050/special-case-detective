@@ -153,8 +153,10 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
     }
 
     let newlyUnlockedTitle: string | undefined;
+    let nextCollectedCount = collectedChallengeIds.length;
     if (opt.unlocksChallengeId && !collectedChallengeIds.includes(opt.unlocksChallengeId)) {
       setCollectedChallengeIds((prev) => [...prev, opt.unlocksChallengeId!]);
+      nextCollectedCount += 1;
       newlyUnlockedTitle = activeCase.challenges.find(
         (c) => c.id === opt.unlocksChallengeId
       )?.titleThai;
@@ -175,7 +177,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
       newlyUnlockedTitle,
       newlyUnlockedHqTitle,
     });
-    if (tutorialStep === 2 && (opt.unlocksChallengeId || collectedChallengeIds.length > 0)) {
+    if (tutorialStep === 2 && nextCollectedCount >= activeCase.challenges.length) {
       onSetTutorialStep?.(3);
     }
   };
@@ -183,8 +185,9 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
   const handleRequestHqFile = (challengeId: string) => {
     if (collectedChallengeIds.includes(challengeId)) return;
     playPixelSfx('correct', soundEnabled);
+    const nextCollectedCount = collectedChallengeIds.length + 1;
     setCollectedChallengeIds((prev) => [...prev, challengeId]);
-    if (tutorialStep === 2) {
+    if (tutorialStep === 2 && nextCollectedCount >= activeCase.challenges.length) {
       onSetTutorialStep?.(3);
     }
   };
@@ -241,6 +244,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
     if (optionIdx === ch.correctIndex) {
       playPixelSfx('correct', soundEnabled);
       setFeedbackMap((prev) => ({ ...prev, [ch.id]: 'correct' }));
+      const nextSolvedCount = solvedChallengeIds.length + 1;
       setSolvedChallengeIds((prev) => [...prev, ch.id]);
 
       const isFirstTry = !mistakeMap[ch.id];
@@ -249,7 +253,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
         ...prev,
         [ch.skillFocus]: (prev[ch.skillFocus] ?? 0) + skillGain,
       }));
-      if (tutorialStep === 4) {
+      if (tutorialStep === 4 && nextSolvedCount >= activeCase.challenges.length) {
         onSetTutorialStep?.(5);
       }
     } else {
@@ -390,9 +394,10 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
             <PixelIcon name="record_voice_over" size={18} /> ห้องสอบปากคำผู้ต้องสงสัย (คลิกเลือกผู้ต้องสงสัยเพื่อซักถามและเก็บหลักฐาน)
           </h3>
           <div className="suspects-grid">
-            {activeCase.suspects.map((s, sIdx) => {
+            {activeCase.suspects.map((s) => {
               const opts = s.interrogationOptions ?? [];
               const askedCount = opts.filter((o) => askedOptionIds.includes(o.id)).length;
+              const hasUnasked = askedCount < opts.length;
               const isSelected = selectedSuspect?.id === s.id;
 
               return (
@@ -401,7 +406,11 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                   type="button"
                   className={`suspect-card suspect-card-interactive ${
                     isSelected ? 'suspect-card-selected' : ''
-                  } ${tutorialStep === 1 && sIdx === 0 ? 'tutorial-spotlight' : ''}`}
+                  } ${
+                    (tutorialStep === 1 || tutorialStep === 2) && hasUnasked && !isSelected
+                      ? 'tutorial-spotlight'
+                      : ''
+                  }`}
                   onClick={() => {
                     playPixelSfx('click', soundEnabled);
                     setSelectedSuspectId(s.id);
@@ -446,7 +455,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
               </div>
 
               <div className="interrogation-questions-list">
-                {(selectedSuspect.interrogationOptions ?? []).map((opt, qIdx) => {
+                {(selectedSuspect.interrogationOptions ?? []).map((opt) => {
                   const isAsked = askedOptionIds.includes(opt.id);
                   return (
                     <div
@@ -476,7 +485,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                         <button
                           type="button"
                           className={`pixel-btn pixel-btn-sm pixel-btn-amber ${
-                            tutorialStep === 2 && qIdx === 0 ? 'tutorial-spotlight' : ''
+                            tutorialStep === 2 && !isAsked ? 'tutorial-spotlight' : ''
                           }`}
                           onClick={() => handleAskQuestion(selectedSuspect.id, opt)}
                         >
@@ -617,7 +626,9 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                       ) : (
                         <button
                           type="button"
-                          className="pixel-btn pixel-btn-sm pixel-btn-amber"
+                          className={`pixel-btn pixel-btn-sm pixel-btn-amber ${
+                            tutorialStep === 2 ? 'tutorial-spotlight' : ''
+                          }`}
                           onClick={() => handleRequestHqFile(hqCh.id)}
                         >
                           <PixelIcon name="download" size={15} /> กดเบิกไฟล์จาก HQ
