@@ -184,20 +184,25 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
     if (speakingId === ch.id) {
       stopEvidenceAudio();
       setSpeakingId(null);
+      setActiveWordIndex(-1);
       return;
     }
     setSpeakingId(ch.id);
+    setActiveWordIndex(0);
     const ok = speakEvidenceAudio(
       ch.audioScript,
       ch.accent ?? 'US',
       audioRate,
       () => {
         setSpeakingId(null);
+        setActiveWordIndex(-1);
       },
-      ch.voiceGender ?? 'neutral'
+      ch.voiceGender ?? 'neutral',
+      (idx) => setActiveWordIndex(idx)
     );
     if (!ok) {
       setSpeakingId(null);
+      setActiveWordIndex(-1);
       setAudioNotice(true);
     } else {
       setAudioNotice(false);
