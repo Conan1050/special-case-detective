@@ -194,6 +194,15 @@ export function App() {
             >
               {progress.soundEnabled ? '🔊 SFX ON' : '🔇 SFX OFF'}
             </button>
+            <a
+              href="https://forms.gle/GXVcAmDJSSZT7xPc8"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="pixel-btn pixel-btn-sm pixel-btn-amber"
+              style={{ textDecoration: 'none' }}
+            >
+              💬 ส่ง Feedback
+            </a>
           </div>
         </div>
       </header>
