@@ -24,6 +24,11 @@
   - `src/components/CaseIntroCutscene.tsx`: ปรับฉาก Pre-Case ให้มีโทนแสง, องค์ประกอบ, และการเคลื่อนไหวเฉพาะตัวทั้ง 8 คดี (เช่น รถส่งของวิ่ง, ตู้เย็นเปิดไฟ, ลำแสงสแกนเนอร์, ห้องตึกสูง)
   - `src/components/CaseArrestCutscene.tsx`, `src/components/PixelAvatar.tsx`: Export `PixelCharacterSprite` เพื่อให้นักสืบ/ผู้กำกับ/คนร้ายหน้าตาตรงกับตอนสอบปากคำ 100%, พร้อมฉากจับกุมและตอนจบเฟส 3 ที่แตกต่างกันทุกคดี, ป้ายฟอนต์ Pixel (`Silkscreen`), และใช้ `PixelIcon` (Material Symbols Sharp) แทนอิโมจิทั้งหมด
   - `src/components/InvestigationView.tsx`, `src/index.css`: เชื่อม `showArrestCutscene` สำหรับทุกคดีเมื่อชี้ตัวคนร้ายถูกต้อง + แอนิเมชันไซเรน/ตราประทับ
+- **โครงสร้างทีม Agent:** อัปเดต `AGENTS.md` เป็น **6 Departments / 8 Roles** และสร้าง Skill `.agents/skills/player-experience-analyst/SKILL.md` (เรียกผ่าน `/player-experience-analyst` ได้แล้ว)
+- **อัปเกรด UX (ตามข้อ 4.1 จาก `/player-experience-analyst`):**
+  - `src/components/InvestigationView.tsx`, `src/index.css`: เพิ่มป้าย `✓ ถูกต้อง!` / `✗ ยังไม่ถูก` + แอนิเมชัน `optionPop` / `optionShake` และขยายเวลา auto-advance ข้อสุดท้ายเป็น 3.5s พร้อมปุ่มกดไปหน้าชี้ตัวทันที
+  - `src/App.tsx`, `src/index.css`: ปุ่ม `? วิธีเล่น` เปิด Modal คู่มือการเล่น 4 ขั้นตอน (และกดเปิดแถบโค้ชชี้จุดต่อได้)
+  - *(ยกเลิกป้าย CEFR ตามความเห็นผู้ใช้ — คงระบบดาว ★–★★★★★ ไว้ตามเดิม)*
 - **Build & QA ล่าสุด:**
   - `npm.cmd run build` ผ่าน (49 modules, 0 errors)
   - Headless QA Audit (Vite SSR + Node): 8 คดี, 24 โจทย์, 5 ของแต่ง, Daily Board (Day 1–15), และ Cutscene 8 คดี **ผ่าน 0 P0 bugs**; พบ P1 Dictionary coverage `82.4%` (ขาดคำพื้นฐานเช่น `hq`, `pm`, `play`, `yes`, `voicemail`, `app`)

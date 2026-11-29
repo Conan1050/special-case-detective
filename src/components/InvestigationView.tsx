@@ -323,7 +323,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
           if (tutorialStep === 4 || tutorialStep === 5) {
             onSetTutorialStep?.(6);
           }
-        }, 1200);
+        }, 3500);
       }
     } else {
       playPixelSfx('wrong', soundEnabled);
@@ -916,6 +916,16 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                         >
                           <span className="opt-letter">{letter}</span>
                           <span>{isEliminated ? `${opt} (ตัดออกโดยน้องแมว)` : opt}</span>
+                          {isCorrectOption && (
+                            <span className="opt-status-icon opt-status-ok">
+                              <PixelIcon name="check_circle" size={16} /> ถูกต้อง!
+                            </span>
+                          )}
+                          {isWrongChoice && (
+                            <span className="opt-status-icon opt-status-no">
+                              <PixelIcon name="cancel" size={16} /> ยังไม่ถูก
+                            </span>
+                          )}
                         </button>
                       );
                     })}
@@ -952,6 +962,23 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                           </span>
                         ))}
                       </div>
+                      {allCluesFound && (
+                        <div style={{ marginTop: 10 }}>
+                          <button
+                            type="button"
+                            className="pixel-btn pixel-btn-sm pixel-btn-amber"
+                            onClick={() => {
+                              clearAutoAdvance();
+                              setActiveTab('verdict');
+                              if (tutorialStep === 4 || tutorialStep === 5) {
+                                onSetTutorialStep?.(6);
+                              }
+                            }}
+                          >
+                            <PixelIcon name="gavel" size={15} /> ไปหน้าสรุป & ชี้ตัวคนร้ายเลย →
+                          </button>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>

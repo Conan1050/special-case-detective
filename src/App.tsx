@@ -86,6 +86,7 @@ export function App() {
   const [activeCaseId, setActiveCaseId] = useState<string | null>(null);
   const [pendingCutsceneCaseId, setPendingCutsceneCaseId] = useState<string | null>(null);
   const [activeDrawer, setActiveDrawer] = useState<BoardDrawerTab>('none');
+  const [showHelpModal, setShowHelpModal] = useState<boolean>(false);
 
   useEffect(() => {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
@@ -273,7 +274,10 @@ export function App() {
             <button
               type="button"
               className="pixel-btn pixel-btn-sm pixel-btn-slate"
-              onClick={() => setTutorialStep(activeCase ? 1 : 0)}
+              onClick={() => {
+                playPixelSfx('click', progress.soundEnabled);
+                setShowHelpModal(true);
+              }}
             >
               <PixelIcon name="help" size={16} /> วิธีเล่น
             </button>
@@ -291,6 +295,57 @@ export function App() {
       </header>
 
       <main className="game-main">
+        {showHelpModal && (
+          <div className="help-modal-backdrop" role="dialog" aria-modal="true" aria-label="วิธีเล่นเกม">
+            <div className="pixel-panel help-modal-card">
+              <div className="help-modal-head">
+                <h3>
+                  <PixelIcon name="menu_book" size={20} /> คู่มือการเล่น (How to Play)
+                </h3>
+                <button
+                  type="button"
+                  className="pixel-btn pixel-btn-sm pixel-btn-slate"
+                  onClick={() => setShowHelpModal(false)}
+                >
+                  ปิด
+                </button>
+              </div>
+              <ol className="help-steps-list">
+                <li>
+                  <strong>1. รับคดีจากกระดาน:</strong> เลือกคดีที่ปลดล็อกตามยศ (ระดับความยาก ★–★★★★★)
+                </li>
+                <li>
+                  <strong>2. สอบปากคำ 3 เฟส:</strong> เลือกคำถามกดดันผู้ต้องสงสัย เพื่อเก็บหลักฐานและเบาะแสจาก HQ
+                </li>
+                <li>
+                  <strong>3. ตรวจหลักฐาน & ฝึกภาษา:</strong> ตอบคำถาม Grammar / Word Form / Vocab / Listening (แตะคำศัพท์ภาษาอังกฤษเพื่อแปลไทย และกด Play ฟังเสียง US/UK/AU พร้อมซับไตเติลทีละคำ)
+                </li>
+                <li>
+                  <strong>4. สรุปสำนวน & ชี้ตัวคนร้าย:</strong> เทียบคำอ้างกับเบาะแสที่ปลดล็อก แล้วจับกุมตัวจริง!
+                </li>
+              </ol>
+              <div className="help-modal-actions">
+                <button
+                  type="button"
+                  className="pixel-btn pixel-btn-sm pixel-btn-slate"
+                  onClick={() => {
+                    setShowHelpModal(false);
+                    setTutorialStep(activeCase ? 1 : 0);
+                  }}
+                >
+                  <PixelIcon name="assistant" size={16} /> เปิดแถบโค้ชชี้จุดทีละขั้น
+                </button>
+                <button
+                  type="button"
+                  className="pixel-btn pixel-btn-sm pixel-btn-amber"
+                  onClick={() => setShowHelpModal(false)}
+                >
+                  เข้าใจแล้ว ลุยต่อ!
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
         {tutorialStep !== null && (
           <ChiefCoachBar
             step={tutorialStep}
