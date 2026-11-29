@@ -34,14 +34,15 @@ Players uncover anomalies and contradictions using real English skills (not stri
 - **Audio:** Browser Web Speech API (`speechSynthesis`) with US/UK/AU accent selection + Web Audio API retro pixel SFX
 - **State Persistence:** `localStorage` for current day, accepted/solved cases, detective rank/XP, money/reputation, and vocabulary notebook
 
-## Agent Team Structure (4 Departments / 6 Roles)
+## Agent Team Structure (5 Departments / 7 Roles)
 
 1. **Design (`case-designer`)**: Designs multi-genre cases (cyber, financial, international, murder, narcotics), difficulty tiers, and daily dispatch balance.
 2. **Content (`toeic-content-writer`)**: Authors English anomaly challenges (Part of Speech, Grammar, Vocab, Accent/Listening, Reading) with clear Thai explanations.
 3. **Engineering (`frontend-game-dev`)**: Implements React/TS components, Daily Case Board, Day cycle, Investigation UI, and Pixel Art SVG/Canvas assets.
 4. **Audio & Media (`audio-media-specialist`)**: Builds multi-accent Listening player, retro pixel SFX, and large-scale 2D pixel art sprites/portraits.
-5. **Language QA (`language-pedagogy-qa`)**: Reviews English accuracy, distractor fairness, and Thai explanation clarity.
-6. **Technical QA (`playtest-tech-qa`)**: Runs `npm run build`, verifies case solvability, day-cycle progression, and `localStorage` persistence.
+5. **Animation (`pixel-animator`)**: Directs short 2D Pixel Art pre-case crime cutscenes (silhouette suspects, CSS/SVG frame motion, SFX sync, and Skip controls).
+6. **Language QA (`language-pedagogy-qa`)**: Reviews English accuracy, distractor fairness, and Thai explanation clarity.
+7. **Technical QA (`playtest-tech-qa`)**: Runs `npm run build`, verifies case solvability, day-cycle progression, and `localStorage` persistence.
 
 ## Coding & Content Conventions
 

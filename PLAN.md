@@ -1,0 +1,35 @@
+# PLAN.md — Special Case Detective
+
+## 1. Goal
+พัฒนาเว็บเกม **Special Case Detective** (เกมสืบสวนสอบสวน 2D Pixel Art ฝึกภาษาอังกฤษ/TOEIC) และเตรียมปล่อยฟีเจอร์ **Pre-Case 2D Pixel Cutscenes** สำหรับทุกคดี (8 คดี) ขึ้น GitHub Pages เมื่อผู้ใช้ตรวจสอบและอนุญาตให้ push
+
+## 2. Done
+- **ระบบเกมหลัก & Auto-Flow:**
+  - `src/components/InvestigationView.tsx`, `src/types/game.ts`: สอบปากคำ 3 เฟส, เบิกหลักฐานจาก HQ ออโต้, เลื่อนไปผู้ต้องสงสัยถัดไป/ห้องหลักฐาน/หน้าชี้ตัวอัตโนมัติ (ย้อนกลับได้)
+  - `src/components/TitleScreen.tsx`, `src/components/ChiefCoachBar.tsx`, `src/components/CaseBoard.tsx`: หน้าปก 2D Pixel, Tutorial 7 ขั้น, แฟ้มคดีค้าง (`encounteredCaseIds`)
+- **ระบบเสียง, แปลศัพท์ & UI:**
+  - `src/utils/audio.ts`, `src/components/LiveSubtitleBox.tsx`: Web Speech API แยกเพศ/สำเนียง (US/UK/AU), ปรับความเร็ว 3 ระดับ, ซับไตเติลทีละคำ
+  - `src/data/wordDictionary.ts`, `src/components/InteractiveEnglishText.tsx`: แตะคำศัพท์เพื่อแปล + โน้ตไวยากรณ์ Post-it ทุกหลักฐาน
+  - `src/components/PixelIcon.tsx`, `index.html`: ไอคอน Material Symbols Sharp + รองรับมือถือ
+- **ข้อมูลคดีทั้งหมด 8 คดี:**
+  - `src/data/cases/casesBatch1.ts`, `casesBatch2.ts`, `casesBatch3.ts`, `src/data/cases/index.ts`
+- **ฟีเจอร์ใหม่ (Pre-Case 2D Pixel Cutscenes & Feedback Skill):**
+  - `src/components/CaseIntroCutscene.tsx`: Cutscene 2D Pixel 64x26 (3 เฟส + ปุ่ม Skip) ครบทั้ง 8 คดี และปรับปรุงฉาก `case-murder-01` (HOM-099) แล้ว
+  - `src/App.tsx`, `src/index.css`: เชื่อม `pendingCutsceneCaseId` และแอนิเมชัน CSS
+  - `AGENTS.md`, `.agents/skills/feedback-evaluator/SKILL.md`: เพิ่มบทบาท `pixel-animator` (7 Roles) และ Skill อ่านฟีดแบ็กจาก Google Sheet
+- **Build & Feedback ล่าสุด:** `npm.cmd run build` ผ่าน (48 modules, 0 errors); วิเคราะห์ฟีดแบ็ก 10 รายการแล้ว (เฉลี่ย 4.5/5.0)
+
+## 3. Next Steps
+1. **P1 — UX & Feedback (จากผลวิเคราะห์ Google Sheet 29/11):**
+   - ปรับ Answer Feedback (ตอบถูก/ผิด) ใน `src/components/InvestigationView.tsx` และ `src/index.css` ให้ชัดเจนขึ้น (ป้าย `✓/✗`, แอนิเมชัน, จังหวะ auto-advance)
+   - เพิ่มปุ่ม `? วิธีเล่น` (How to Play Modal) ให้เปิดอ่านสรุปกติกาได้ตลอดเวลา
+   - เพิ่มการแจ้งเตือน/fallback ใน `src/utils/audio.ts` เมื่ออุปกรณ์ไม่รองรับ `speechSynthesis`
+2. **P2 — Content รอบถัดไป:** เพิ่มคดีฆาตกรรม / ศัพท์ชีวิตประจำวัน / เสียงพูดสอบปากคำเพิ่มเติม
+
+## 4. Constraints / Notes
+- **อัปเดต `PLAN.md` ทุกครั้ง:** หลังจบงานหรือเปลี่ยนสถานะสำคัญ ให้บันทึกความคืบหน้าลงใน `PLAN.md` เสมอเพื่อประหยัดโทเค่น
+- **ห้าม `git push` โดยไม่แจ้ง/ขออนุญาต** ในงานฟีเจอร์ใหม่ที่ยังไม่ได้ทดสอบ
+- **Windows PowerShell:** ใช้ `npm.cmd` แทน `npm`, ห้ามใช้ `&&`, ใช้ `Select-String` แทน `rg`
+- **Build Gate:** ต้องรัน `npm.cmd run build` (`tsc -b && vite build`) ให้ผ่านหลังแก้โค้ดทุกครั้ง
+- **Google Sheet Feedback:** อ่านข้อมูลฟีดแบ็กด้วยคำสั่ง `gsheets readonly read-all 1MO-DDD8vinP0EU_Orr7WPdduwiqyXSwhYkOh4YIKINA`
+- **Live URL:** `https://conan1050.github.io/special-case-detective/` (auto-deploy ผ่าน `.github/workflows/deploy.yml`)

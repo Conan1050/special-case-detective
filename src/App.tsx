@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CaseBoard, type BoardDrawerTab } from './components/CaseBoard';
+import { CaseIntroCutscene } from './components/CaseIntroCutscene';
 import { ChiefCoachBar } from './components/ChiefCoachBar';
 import { InvestigationView } from './components/InvestigationView';
 import { PixelAvatar } from './components/PixelAvatar';
@@ -83,6 +84,7 @@ export function App() {
   const [showTitleScreen, setShowTitleScreen] = useState<boolean>(true);
   const [tutorialStep, setTutorialStep] = useState<number | null>(null);
   const [activeCaseId, setActiveCaseId] = useState<string | null>(null);
+  const [pendingCutsceneCaseId, setPendingCutsceneCaseId] = useState<string | null>(null);
   const [activeDrawer, setActiveDrawer] = useState<BoardDrawerTab>('none');
 
   useEffect(() => {
@@ -302,7 +304,13 @@ export function App() {
             }}
           />
         )}
-        {activeCase ? (
+        {activeCase && pendingCutsceneCaseId === activeCase.id ? (
+          <CaseIntroCutscene
+            caseItem={activeCase}
+            soundEnabled={progress.soundEnabled}
+            onFinish={() => setPendingCutsceneCaseId(null)}
+          />
+        ) : activeCase ? (
           <InvestigationView
             activeCase={activeCase}
             soundEnabled={progress.soundEnabled}
@@ -346,6 +354,7 @@ export function App() {
             onSelectCase={(c) => {
               playPixelSfx('click', progress.soundEnabled);
               setActiveCaseId(c.id);
+              setPendingCutsceneCaseId(c.id);
               if (tutorialStep === 0) {
                 setTutorialStep(1);
               }
