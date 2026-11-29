@@ -207,10 +207,38 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
     });
 
     // Auto-advance pipeline:
-    // 1) If all evidence is collected -> jump to Evidence Locker
-    // 2) Else if all questions for current suspect are done -> move to next unasked suspect
+    // 1) Finish all questions for current suspect before moving on
+    // 2) Move to next unasked suspect (never skip anyone even if HQ already auto-collected)
+    // 3) Only when ALL suspects are interviewed and all evidence collected -> jump to Evidence Locker
+    const curIdx = activeCase.suspects.findIndex((s) => s.id === suspectId);
+    const curOpts = activeCase.suspects[curIdx]?.interrogationOptions ?? [];
+    const curDone = curOpts.every((o) => nextAskedIds.includes(o.id));
+    if (!curDone) {
+      return;
+    }
+
+    const ordered = [
+      ...activeCase.suspects.slice(curIdx + 1),
+      ...activeCase.suspects.slice(0, curIdx),
+    ];
+    const nextSuspect = ordered.find((s) =>
+      (s.interrogationOptions ?? []).some((o) => !nextAskedIds.includes(o.id))
+    );
+
+    if (nextSuspect) {
+      setAutoFlowNotice(`สอบปากคำครบแล้ว! กำลังเลื่อนไปหา ${nextSuspect.name}...`);
+      autoAdvanceTimerRef.current = window.setTimeout(() => {
+        setAutoFlowNotice(null);
+        setSelectedSuspectId(nextSuspect.id);
+        if (tutorialStep === 1) {
+          onSetTutorialStep?.(2);
+        }
+      }, 1400);
+      return;
+    }
+
     if (nextCollectedIds.length >= activeCase.challenges.length) {
-      setAutoFlowNotice('เก็บหลักฐานครบแล้ว! กำลังเปิดโต๊ะตรวจหลักฐาน...');
+      setAutoFlowNotice('สอบปากคำครบทุกคนและเก็บหลักฐานครบแล้ว! กำลังเปิดโต๊ะตรวจหลักฐาน...');
       autoAdvanceTimerRef.current = window.setTimeout(() => {
         setAutoFlowNotice(null);
         setActiveTab('evidence');
@@ -218,30 +246,6 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
           onSetTutorialStep?.(4);
         }
       }, 1400);
-      return;
-    }
-
-    const curIdx = activeCase.suspects.findIndex((s) => s.id === suspectId);
-    const curOpts = activeCase.suspects[curIdx]?.interrogationOptions ?? [];
-    const curDone = curOpts.every((o) => nextAskedIds.includes(o.id));
-    if (curDone && activeCase.suspects.length > 1) {
-      const ordered = [
-        ...activeCase.suspects.slice(curIdx + 1),
-        ...activeCase.suspects.slice(0, curIdx),
-      ];
-      const nextSuspect = ordered.find((s) =>
-        (s.interrogationOptions ?? []).some((o) => !nextAskedIds.includes(o.id))
-      );
-      if (nextSuspect) {
-        setAutoFlowNotice(`สอบปากคำครบแล้ว! กำลังเลื่อนไปหา ${nextSuspect.name}...`);
-        autoAdvanceTimerRef.current = window.setTimeout(() => {
-          setAutoFlowNotice(null);
-          setSelectedSuspectId(nextSuspect.id);
-          if (tutorialStep === 1) {
-            onSetTutorialStep?.(2);
-          }
-        }, 1400);
-      }
     }
   };
 
