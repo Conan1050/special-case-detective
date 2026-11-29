@@ -184,7 +184,7 @@ export const CASES_BATCH_2: DetectiveCase[] = [
         },
         evidenceText:
           'Regulation 4.2:\n"Regardless [ ________ ] diplomatic status, undeclared antiques will be confiscated immediately."',
-        promptThai: 'คำบุพบทใดใช้คู่กับ "Regardless" เพื่อแปลว่า "โดยไม่คำนึงถึง"?',
+        promptThai: 'ควรเติมคำใดลงในช่องว่างของระเบียบศุลกากร 4.2 เพื่อให้ประโยคสมบูรณ์และถูกต้องตามหลักไวยากรณ์?',
         options: ['for', 'of', 'with', 'to'],
         correctIndex: 1,
         thaiExplanation:
@@ -311,7 +311,7 @@ export const CASES_BATCH_2: DetectiveCase[] = [
         },
         evidenceText:
           'Lab Note:\n"The white powder hidden inside the coffee sacks was [ ________ ] identical to synthetic narcotics."',
-        promptThai: 'คำใดวางหน้าคำคุณศัพท์ "identical" เพื่อขยายความว่า "เหมือนกันในทางเคมี"?',
+        promptThai: 'ควรเติมคำใดลงในช่องว่างของบันทึกผลแล็บให้ถูกต้องตามโครงสร้างประโยค?',
         options: ['chemistry', 'chemical', 'chemically', 'chemist'],
         correctIndex: 2,
         thaiExplanation:
@@ -515,7 +515,7 @@ export const CASES_BATCH_2: DetectiveCase[] = [
         },
         evidenceText:
           'Forensic Report:\n"By the time the police arrived at 10:00 PM, the culprit [ ________ ] the secret passage."',
-        promptThai: 'เหตุการณ์ "คนร้ายหนีไปก่อนที่ตำรวจจะมาถึง" ต้องใช้ Past Perfect Tense ข้อใดถูกต้อง?',
+        promptThai: 'จากรายงานนิติเวช ควรเลือกใช้กริยาข้อใดให้สอดคล้องกับลำดับเวลาในอดีต?',
         options: ['escapes', 'had already escaped', 'is escaping', 'will have escaped'],
         correctIndex: 1,
         thaiExplanation:
@@ -542,7 +542,7 @@ export const CASES_BATCH_2: DetectiveCase[] = [
         },
         evidenceText:
           'Torn Letter:\n"Unless you sign the revised will, I will make your financial [ ________ ] public."',
-        promptThai: 'หลังคำคุณศัพท์ "financial" ต้องตามด้วยคำนาม (Noun) คำใดแปลว่า "การฉ้อฉล/ความผิดปกติ"?',
+        promptThai: 'จากจดหมายที่ถูกฉีก ควรเติมคำใดลงในช่องว่างให้ถูกต้องตามโครงสร้างประโยคและความหมาย?',
         options: ['irregular', 'irregularly', 'irregularities', 'irregularitying'],
         correctIndex: 2,
         thaiExplanation:

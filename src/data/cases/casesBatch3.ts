@@ -508,7 +508,7 @@ export const CASES_BATCH_3: DetectiveCase[] = [
           signalWords: 'Sorry, hungry, chocolate cake, Max',
         },
         evidenceText:
-          'Fridge Post-it:\n"Sorry bro! I was so hungry at midnight, so I took one slice of chocolate cake. — Max"',
+          'Fridge Post-it:\n"Sorry bro! I did not clean the bakery floor or buy any jam, because I was too hungry at midnight. I only took one slice of chocolate cake and left in a hurry. — Max"',
         promptThai: 'จากข้อความบนโพสต์อิท Max สารภาพว่าทำอะไรตอนเที่ยงคืน?',
         options: [
           'ทำความสะอาดพื้นร้านเบเกอรี่',
@@ -518,7 +518,7 @@ export const CASES_BATCH_3: DetectiveCase[] = [
         ],
         correctIndex: 1,
         thaiExplanation:
-          'โน้ตเขียนชัดว่า "I was so hungry at midnight, so I took one slice of chocolate cake. — Max"',
+          'โน้ตเขียนว่า "I did not clean the bakery floor or buy any jam... I only took one slice of chocolate cake" (ไม่ได้ทำความสะอาดหรือซื้อแยม แต่หิวเลยหยิบเค้กช็อกโกแลตไป 1 ชิ้น)',
         vocabNotes: [
           { word: 'hungry', pos: 'adj.', meaningThai: 'หิว' },
           { word: 'midnight', pos: 'n.', meaningThai: 'เที่ยงคืน' },
