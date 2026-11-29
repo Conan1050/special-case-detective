@@ -117,6 +117,13 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
     (c) => unlockedHqIds.includes(c.id) || collectedChallengeIds.includes(c.id)
   );
 
+  const cycleAudioRate = () => {
+    setAudioRate((r) => (r === 0.95 ? 0.85 : r === 0.85 ? 0.75 : 0.95));
+  };
+
+  const audioRateLabel =
+    audioRate === 0.95 ? '1.0x ปกติ' : audioRate === 0.85 ? '0.85x ชัด' : '0.75x ช้า';
+
   const handlePlayDialogueAudio = (opt: InterrogationOption) => {
     const key = `dlg-${opt.id}`;
     if (speakingId === key) {
@@ -516,6 +523,13 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                       </button>
                       <button
                         type="button"
+                        className="pixel-btn pixel-btn-sm pixel-btn-slate"
+                        onClick={cycleAudioRate}
+                      >
+                        ความเร็ว: {audioRateLabel}
+                      </button>
+                      <button
+                        type="button"
                         className="pixel-btn pixel-btn-sm pixel-btn-amber"
                         onClick={() => handlePlayDialogueAudio(activeDialogue.option)}
                       >
@@ -757,9 +771,9 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                         <button
                           type="button"
                           className="pixel-btn pixel-btn-sm pixel-btn-slate"
-                          onClick={() => setAudioRate((r) => (r === 0.95 ? 0.75 : 0.95))}
+                          onClick={cycleAudioRate}
                         >
-                          ความเร็ว: {audioRate === 0.95 ? '1.0x ปกติ' : '0.75x ช้า'}
+                          ความเร็ว: {audioRateLabel}
                         </button>
                         <button
                           type="button"
@@ -769,6 +783,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                           <PixelIcon name="subtitles" size={14} />
                           ซับทีละคำ: {showLiveSubtitles ? 'เปิด' : 'ปิด'}
                         </button>
+                        <span className="q-tone-badge">แนะนำเปิดเสียงเพื่อฝึกฟัง</span>
                       </div>
                       {speakingId === ch.id && showLiveSubtitles && (
                         <LiveSubtitleBox

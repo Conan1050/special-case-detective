@@ -115,6 +115,76 @@ export function playPixelSfx(type: 'click' | 'correct' | 'wrong' | 'case_win' | 
   }
 }
 
+const HIGH_CLARITY_HINTS = [
+  'natural',
+  'online',
+  'neural',
+  'enhanced',
+  'premium',
+  'google',
+  'aria',
+  'jenny',
+  'guy',
+  'sonia',
+  'libby',
+  'ryan',
+  'natasha',
+  'william',
+  'samantha',
+  'daniel',
+];
+
+const LOW_CLARITY_HINTS = ['espeak', 'festival', 'compact', 'eloquence'];
+
+export interface VoiceLike {
+  name: string;
+  lang: string;
+}
+
+export function selectBestVoice<T extends VoiceLike>(
+  voices: T[],
+  accent: AccentType,
+  gender: VoiceGender
+): T | undefined {
+  const preferredLangs = ACCENT_LANG_MAP[accent].map((l) => l.toLowerCase());
+  const englishVoices = voices.filter((v) => v.lang.toLowerCase().startsWith('en'));
+  if (englishVoices.length === 0) return undefined;
+
+  const scored = englishVoices.map((v) => {
+    const lowerName = v.name.toLowerCase();
+    const lowerLang = v.lang.toLowerCase();
+    let score = 0;
+
+    if (preferredLangs.includes(lowerLang)) score += 100;
+    else score += 30;
+
+    if (HIGH_CLARITY_HINTS.some((h) => lowerName.includes(h))) score += 65;
+    if (LOW_CLARITY_HINTS.some((h) => lowerName.includes(h))) score -= 40;
+
+    if (gender !== 'neutral' && detectVoiceGender(v.name) === gender) {
+      score += 45;
+    }
+    return { voice: v, score };
+  });
+
+  scored.sort((a, b) => b.score - a.score);
+  return scored[0]?.voice;
+}
+
+export function computeNaturalPitch(
+  matchedVoiceName: string | undefined,
+  gender: VoiceGender
+): number {
+  if (!matchedVoiceName || gender === 'neutral') return 1.0;
+  const detected = detectVoiceGender(matchedVoiceName);
+  if (detected === gender) {
+    // Keep pitch at 1.0 when native voice already matches gender to prevent muffled formants
+    return 1.0;
+  }
+  // Gentle fallback shift so voices remain clear and never muddy
+  return gender === 'male' ? 0.94 : 1.07;
+}
+
 export function warmUpAudio(): void {
   const ctx = getAudioContext();
   if (ctx && ctx.state === 'suspended') {
@@ -146,22 +216,7 @@ export function speakEvidenceAudio(
   const utterance = new SpeechSynthesisUtterance(text);
   const voices = synth.getVoices();
   const preferredLangs = ACCENT_LANG_MAP[accent];
-
-  const accentVoices = voices.filter((v) =>
-    preferredLangs.some((lang) => v.lang.toLowerCase() === lang.toLowerCase())
-  );
-  const englishVoices = voices.filter((v) => v.lang.toLowerCase().startsWith('en'));
-
-  let matchedVoice: SpeechSynthesisVoice | undefined;
-  if (gender !== 'neutral') {
-    matchedVoice =
-      accentVoices.find((v) => detectVoiceGender(v.name) === gender) ||
-      accentVoices[0] ||
-      englishVoices.find((v) => detectVoiceGender(v.name) === gender) ||
-      englishVoices[0];
-  } else {
-    matchedVoice = accentVoices[0] || englishVoices[0];
-  }
+  const matchedVoice = selectBestVoice(voices, accent, gender);
 
   if (matchedVoice) {
     utterance.voice = matchedVoice;
@@ -170,17 +225,8 @@ export function speakEvidenceAudio(
     utterance.lang = preferredLangs[0];
   }
 
-  const detectedGender = matchedVoice ? detectVoiceGender(matchedVoice.name) : 'neutral';
-  let pitch = accent === 'UK' ? 0.98 : accent === 'AU' ? 1.04 : 1.0;
-
-  if (gender === 'female') {
-    pitch = detectedGender === 'female' ? 1.04 : 1.2;
-  } else if (gender === 'male') {
-    pitch = detectedGender === 'male' ? 0.93 : 0.8;
-  }
-
   utterance.rate = rate;
-  utterance.pitch = pitch;
+  utterance.pitch = computeNaturalPitch(matchedVoice?.name, gender);
   utterance.volume = 1;
 
   // Precompute word start character offsets for boundary mapping
