@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { CATEGORY_META, SKILL_META } from '../data/cases';
 import type {
   DetectiveCase,
@@ -97,9 +97,20 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
   const [collapsedPostIts, setCollapsedPostIts] = useState<Record<string, boolean>>({});
   const [accusedSuspectId, setAccusedSuspectId] = useState<string | null>(null);
   const [verdictResult, setVerdictResult] = useState<'won' | 'lost' | null>(null);
+  const [autoFlowNotice, setAutoFlowNotice] = useState<string | null>(null);
+  const autoAdvanceTimerRef = useRef<number | null>(null);
+
+  const clearAutoAdvance = () => {
+    if (autoAdvanceTimerRef.current !== null) {
+      window.clearTimeout(autoAdvanceTimerRef.current);
+      autoAdvanceTimerRef.current = null;
+    }
+    setAutoFlowNotice(null);
+  };
 
   useEffect(() => {
     return () => {
+      clearAutoAdvance();
       stopEvidenceAudio();
     };
   }, []);
@@ -125,6 +136,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
     audioRate === 0.95 ? '1.0x ปกติ' : audioRate === 0.85 ? '0.85x ชัด' : '0.75x ช้า';
 
   const handlePlayDialogueAudio = (opt: InterrogationOption) => {
+    clearAutoAdvance();
     const key = `dlg-${opt.id}`;
     if (speakingId === key) {
       stopEvidenceAudio();
@@ -155,29 +167,37 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
   };
 
   const handleAskQuestion = (suspectId: string, opt: InterrogationOption) => {
+    clearAutoAdvance();
     playPixelSfx('click', soundEnabled);
-    if (!askedOptionIds.includes(opt.id)) {
-      setAskedOptionIds((prev) => [...prev, opt.id]);
-    }
 
+    const nextAskedIds = askedOptionIds.includes(opt.id)
+      ? askedOptionIds
+      : [...askedOptionIds, opt.id];
+    setAskedOptionIds(nextAskedIds);
+
+    let nextCollectedIds = [...collectedChallengeIds];
     let newlyUnlockedTitle: string | undefined;
-    let nextCollectedCount = collectedChallengeIds.length;
-    if (opt.unlocksChallengeId && !collectedChallengeIds.includes(opt.unlocksChallengeId)) {
-      setCollectedChallengeIds((prev) => [...prev, opt.unlocksChallengeId!]);
-      nextCollectedCount += 1;
+    if (opt.unlocksChallengeId && !nextCollectedIds.includes(opt.unlocksChallengeId)) {
+      nextCollectedIds = [...nextCollectedIds, opt.unlocksChallengeId];
       newlyUnlockedTitle = activeCase.challenges.find(
         (c) => c.id === opt.unlocksChallengeId
       )?.titleThai;
     }
 
     let newlyUnlockedHqTitle: string | undefined;
-    if (opt.unlocksHqChallengeId && !unlockedHqIds.includes(opt.unlocksHqChallengeId)) {
-      setUnlockedHqIds((prev) => [...prev, opt.unlocksHqChallengeId!]);
-      newlyUnlockedHqTitle = activeCase.challenges.find(
-        (c) => c.id === opt.unlocksHqChallengeId
-      )?.titleThai;
+    if (opt.unlocksHqChallengeId) {
+      if (!unlockedHqIds.includes(opt.unlocksHqChallengeId)) {
+        setUnlockedHqIds((prev) => [...prev, opt.unlocksHqChallengeId!]);
+      }
+      if (!nextCollectedIds.includes(opt.unlocksHqChallengeId)) {
+        nextCollectedIds = [...nextCollectedIds, opt.unlocksHqChallengeId];
+        newlyUnlockedHqTitle = activeCase.challenges.find(
+          (c) => c.id === opt.unlocksHqChallengeId
+        )?.titleThai;
+      }
     }
 
+    setCollectedChallengeIds(nextCollectedIds);
     setShowDialogueThai(false);
     setActiveDialogue({
       suspectId,
@@ -185,8 +205,43 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
       newlyUnlockedTitle,
       newlyUnlockedHqTitle,
     });
-    if (tutorialStep === 2 && nextCollectedCount >= activeCase.challenges.length) {
-      onSetTutorialStep?.(3);
+
+    // Auto-advance pipeline:
+    // 1) If all evidence is collected -> jump to Evidence Locker
+    // 2) Else if all questions for current suspect are done -> move to next unasked suspect
+    if (nextCollectedIds.length >= activeCase.challenges.length) {
+      setAutoFlowNotice('เก็บหลักฐานครบแล้ว! กำลังเปิดโต๊ะตรวจหลักฐาน...');
+      autoAdvanceTimerRef.current = window.setTimeout(() => {
+        setAutoFlowNotice(null);
+        setActiveTab('evidence');
+        if (tutorialStep === 1 || tutorialStep === 2 || tutorialStep === 3) {
+          onSetTutorialStep?.(4);
+        }
+      }, 1400);
+      return;
+    }
+
+    const curIdx = activeCase.suspects.findIndex((s) => s.id === suspectId);
+    const curOpts = activeCase.suspects[curIdx]?.interrogationOptions ?? [];
+    const curDone = curOpts.every((o) => nextAskedIds.includes(o.id));
+    if (curDone && activeCase.suspects.length > 1) {
+      const ordered = [
+        ...activeCase.suspects.slice(curIdx + 1),
+        ...activeCase.suspects.slice(0, curIdx),
+      ];
+      const nextSuspect = ordered.find((s) =>
+        (s.interrogationOptions ?? []).some((o) => !nextAskedIds.includes(o.id))
+      );
+      if (nextSuspect) {
+        setAutoFlowNotice(`สอบปากคำครบแล้ว! กำลังเลื่อนไปหา ${nextSuspect.name}...`);
+        autoAdvanceTimerRef.current = window.setTimeout(() => {
+          setAutoFlowNotice(null);
+          setSelectedSuspectId(nextSuspect.id);
+          if (tutorialStep === 1) {
+            onSetTutorialStep?.(2);
+          }
+        }, 1400);
+      }
     }
   };
 
@@ -261,8 +316,16 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
         ...prev,
         [ch.skillFocus]: (prev[ch.skillFocus] ?? 0) + skillGain,
       }));
-      if (tutorialStep === 4 && nextSolvedCount >= activeCase.challenges.length) {
-        onSetTutorialStep?.(5);
+      if (nextSolvedCount >= activeCase.challenges.length) {
+        clearAutoAdvance();
+        setAutoFlowNotice('ตรวจหลักฐานครบทุกชิ้นแล้ว! กำลังไปหน้าสรุปสำนวน & ชี้ตัวคนร้าย...');
+        autoAdvanceTimerRef.current = window.setTimeout(() => {
+          setAutoFlowNotice(null);
+          setActiveTab('verdict');
+          if (tutorialStep === 4 || tutorialStep === 5) {
+            onSetTutorialStep?.(6);
+          }
+        }, 1500);
       }
     } else {
       playPixelSfx('wrong', soundEnabled);
@@ -365,9 +428,12 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
         <button
           type="button"
           className={`phase-tab-btn ${activeTab === 'interrogate' ? 'phase-tab-active' : ''}`}
-          onClick={() => setActiveTab('interrogate')}
+          onClick={() => {
+            clearAutoAdvance();
+            setActiveTab('interrogate');
+          }}
         >
-          <PixelIcon name="record_voice_over" size={16} /> 1. ห้องสอบสวน & เบิก HQ ({collectedChallengeIds.length}/{activeCase.challenges.length})
+          <PixelIcon name="record_voice_over" size={16} /> 1. ห้องสอบสวน &amp; เบิก HQ ({collectedChallengeIds.length}/{activeCase.challenges.length})
         </button>
         <button
           type="button"
@@ -375,6 +441,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
             tutorialStep === 3 ? 'tutorial-spotlight' : ''
           }`}
           onClick={() => {
+            clearAutoAdvance();
             setActiveTab('evidence');
             if (tutorialStep === 3) onSetTutorialStep?.(4);
           }}
@@ -387,13 +454,29 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
             tutorialStep === 5 ? 'tutorial-spotlight' : ''
           }`}
           onClick={() => {
+            clearAutoAdvance();
             setActiveTab('verdict');
             if (tutorialStep === 5) onSetTutorialStep?.(6);
           }}
         >
-          <PixelIcon name="gavel" size={16} /> 3. สรุปสำนวน & ชี้ตัวคนร้าย
+          <PixelIcon name="gavel" size={16} /> 3. สรุปสำนวน &amp; ชี้ตัวคนร้าย
         </button>
       </nav>
+
+      {autoFlowNotice && (
+        <div className="unlock-toast" role="status" aria-live="polite">
+          <span>
+            <PixelIcon name="fast_forward" size={16} /> {autoFlowNotice}
+          </span>
+          <button
+            type="button"
+            className="pixel-btn pixel-btn-sm pixel-btn-slate"
+            onClick={clearAutoAdvance}
+          >
+            อยู่หน้านี้ต่อ
+          </button>
+        </div>
+      )}
 
       {/* PHASE 1: Interrogation Room & HQ Request Desk */}
       {activeTab === 'interrogate' && (
@@ -420,6 +503,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                       : ''
                   }`}
                   onClick={() => {
+                    clearAutoAdvance();
                     playPixelSfx('click', soundEnabled);
                     setSelectedSuspectId(s.id);
                     if (tutorialStep === 1) onSetTutorialStep?.(2);
@@ -585,8 +669,8 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                   {activeDialogue.newlyUnlockedHqTitle && (
                     <div className="unlock-toast unlock-toast-hq">
                       <span>
-                        <PixelIcon name="account_balance" size={16} /> ได้เบาะแสใหม่! ปลดล็อกคำขอเบิกไฟล์จาก HQ:{' '}
-                        <strong>{activeDialogue.newlyUnlockedHqTitle}</strong> (กดเบิกด้านล่าง)
+                        <PixelIcon name="account_balance" size={16} /> เบิกไฟล์จาก HQ อัตโนมัติแล้ว:{' '}
+                        <strong>{activeDialogue.newlyUnlockedHqTitle}</strong>
                       </span>
                     </div>
                   )}
