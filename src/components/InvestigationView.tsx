@@ -97,7 +97,6 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
   const [collapsedPostIts, setCollapsedPostIts] = useState<Record<string, boolean>>({});
   const [accusedSuspectId, setAccusedSuspectId] = useState<string | null>(null);
   const [verdictResult, setVerdictResult] = useState<'won' | 'lost' | null>(null);
-  const [autoFlowNotice, setAutoFlowNotice] = useState<string | null>(null);
   const autoAdvanceTimerRef = useRef<number | null>(null);
 
   const clearAutoAdvance = () => {
@@ -105,7 +104,6 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
       window.clearTimeout(autoAdvanceTimerRef.current);
       autoAdvanceTimerRef.current = null;
     }
-    setAutoFlowNotice(null);
   };
 
   useEffect(() => {
@@ -226,26 +224,22 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
     );
 
     if (nextSuspect) {
-      setAutoFlowNotice(`สอบปากคำครบแล้ว! กำลังเลื่อนไปหา ${nextSuspect.name}...`);
       autoAdvanceTimerRef.current = window.setTimeout(() => {
-        setAutoFlowNotice(null);
         setSelectedSuspectId(nextSuspect.id);
         if (tutorialStep === 1) {
           onSetTutorialStep?.(2);
         }
-      }, 1400);
+      }, 1200);
       return;
     }
 
     if (nextCollectedIds.length >= activeCase.challenges.length) {
-      setAutoFlowNotice('สอบปากคำครบทุกคนและเก็บหลักฐานครบแล้ว! กำลังเปิดโต๊ะตรวจหลักฐาน...');
       autoAdvanceTimerRef.current = window.setTimeout(() => {
-        setAutoFlowNotice(null);
         setActiveTab('evidence');
         if (tutorialStep === 1 || tutorialStep === 2 || tutorialStep === 3) {
           onSetTutorialStep?.(4);
         }
-      }, 1400);
+      }, 1200);
     }
   };
 
@@ -322,14 +316,12 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
       }));
       if (nextSolvedCount >= activeCase.challenges.length) {
         clearAutoAdvance();
-        setAutoFlowNotice('ตรวจหลักฐานครบทุกชิ้นแล้ว! กำลังไปหน้าสรุปสำนวน & ชี้ตัวคนร้าย...');
         autoAdvanceTimerRef.current = window.setTimeout(() => {
-          setAutoFlowNotice(null);
           setActiveTab('verdict');
           if (tutorialStep === 4 || tutorialStep === 5) {
             onSetTutorialStep?.(6);
           }
-        }, 1500);
+        }, 1200);
       }
     } else {
       playPixelSfx('wrong', soundEnabled);
@@ -466,21 +458,6 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
           <PixelIcon name="gavel" size={16} /> 3. สรุปสำนวน &amp; ชี้ตัวคนร้าย
         </button>
       </nav>
-
-      {autoFlowNotice && (
-        <div className="unlock-toast" role="status" aria-live="polite">
-          <span>
-            <PixelIcon name="fast_forward" size={16} /> {autoFlowNotice}
-          </span>
-          <button
-            type="button"
-            className="pixel-btn pixel-btn-sm pixel-btn-slate"
-            onClick={clearAutoAdvance}
-          >
-            อยู่หน้านี้ต่อ
-          </button>
-        </div>
-      )}
 
       {/* PHASE 1: Interrogation Room & HQ Request Desk */}
       {activeTab === 'interrogate' && (
