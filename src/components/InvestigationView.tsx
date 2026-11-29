@@ -9,6 +9,7 @@ import type {
   VocabNote,
 } from '../types/game';
 import { playPixelSfx, speakEvidenceAudio, stopEvidenceAudio } from '../utils/audio';
+import { CaseArrestCutscene } from './CaseArrestCutscene';
 import { InteractiveEnglishText } from './InteractiveEnglishText';
 import { LiveSubtitleBox } from './LiveSubtitleBox';
 import { PixelAvatar } from './PixelAvatar';
@@ -97,6 +98,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
   const [collapsedPostIts, setCollapsedPostIts] = useState<Record<string, boolean>>({});
   const [accusedSuspectId, setAccusedSuspectId] = useState<string | null>(null);
   const [verdictResult, setVerdictResult] = useState<'won' | 'lost' | null>(null);
+  const [showArrestCutscene, setShowArrestCutscene] = useState(false);
   const autoAdvanceTimerRef = useRef<number | null>(null);
 
   const clearAutoAdvance = () => {
@@ -340,6 +342,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
     if (suspectId === activeCase.culpritId) {
       playPixelSfx('case_win', soundEnabled);
       setVerdictResult('won');
+      setShowArrestCutscene(true);
       const allVocab = activeCase.challenges.flatMap((c) => c.vocabNotes);
       onCaseSolved(activeCase, allVocab, earnedSkillXp);
     } else {
@@ -347,6 +350,19 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
       setVerdictResult('lost');
     }
   };
+
+  if (showArrestCutscene) {
+    const culprit =
+      activeCase.suspects.find((s) => s.id === activeCase.culpritId) ?? activeCase.suspects[0];
+    return (
+      <CaseArrestCutscene
+        caseItem={activeCase}
+        culprit={culprit}
+        soundEnabled={soundEnabled}
+        onFinish={() => setShowArrestCutscene(false)}
+      />
+    );
+  }
 
   return (
     <div className="investigation-container">

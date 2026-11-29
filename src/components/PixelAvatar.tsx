@@ -98,27 +98,14 @@ const AVATAR_PALETTES: Record<PixelAvatarId, Palette> = {
   },
 };
 
-export const PixelAvatar: React.FC<PixelAvatarProps> = ({
-  avatarId,
-  size = 96,
-  className = '',
-}) => {
+export const PixelCharacterSprite: React.FC<{
+  avatarId: PixelAvatarId;
+  shocked?: boolean;
+}> = ({ avatarId, shocked = false }) => {
   const p = AVATAR_PALETTES[avatarId];
 
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 16 16"
-      shapeRendering="crispEdges"
-      className={`pixel-avatar ${className}`}
-      aria-label={avatarId}
-    >
-      {/* Background */}
-      <rect width="16" height="16" fill={p.bg} />
-      <rect x="0" y="0" width="16" height="1" fill="#00000033" />
-      <rect x="0" y="15" width="16" height="1" fill="#00000055" />
-
+    <g>
       {/* Shoulders / Outfit */}
       <rect x="2" y="12" width="12" height="4" fill={p.outfit} />
       <rect x="3" y="11" width="10" height="1" fill={p.outfit} />
@@ -161,7 +148,36 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
       )}
 
       {/* Mouth */}
-      <rect x="7" y="9" width="2" height="1" fill="#9a5b42" />
+      {shocked ? (
+        <rect x="7" y="9" width="2" height="2" fill="#7f1d1d" />
+      ) : (
+        <rect x="7" y="9" width="2" height="1" fill="#9a5b42" />
+      )}
+    </g>
+  );
+};
+
+export const PixelAvatar: React.FC<PixelAvatarProps> = ({
+  avatarId,
+  size = 96,
+  className = '',
+}) => {
+  const p = AVATAR_PALETTES[avatarId];
+
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      shapeRendering="crispEdges"
+      className={`pixel-avatar ${className}`}
+      aria-label={avatarId}
+    >
+      {/* Background */}
+      <rect width="16" height="16" fill={p.bg} />
+      <rect x="0" y="0" width="16" height="1" fill="#00000033" />
+      <rect x="0" y="15" width="16" height="1" fill="#00000055" />
+      <PixelCharacterSprite avatarId={avatarId} />
     </svg>
   );
 };

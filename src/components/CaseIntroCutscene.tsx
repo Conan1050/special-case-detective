@@ -87,13 +87,12 @@ function renderSceneArtwork(caseId: string, phase: 1 | 2 | 3): React.ReactNode {
     case 'case-finance-01':
       return (
         <>
-          <rect width="64" height="20" fill="#1e1b2e" />
-          <rect y="20" width="64" height="6" fill="#312e4a" />
-          <rect y="20" width="64" height="1" fill="#4c4670" />
-          {/* Office Clock & Filing Cabinet */}
-          <rect x="6" y="4" width="6" height="6" fill="#fef6e4" />
-          <rect x="8" y="5" width="1" height="2" fill="#0f172a" />
-          <rect x="9" y="7" width="2" height="1" fill="#0f172a" />
+          {/* Warm Afternoon Skyscraper Office */}
+          <rect width="64" height="20" fill="#1e293b" />
+          <rect y="20" width="64" height="6" fill="#334155" />
+          <rect x="4" y="2" width="14" height="10" fill="#0284c7" />
+          <rect x="6" y="4" width="4" height="8" fill="#0f172a" />
+          <rect x="12" y="6" width="4" height="6" fill="#0f172a" />
           <rect x="48" y="4" width="10" height="16" fill="#475569" />
           <rect x="49" y="6" width="8" height="3" fill="#334155" />
           <rect x="49" y="11" width="8" height="3" fill="#334155" />
@@ -119,8 +118,8 @@ function renderSceneArtwork(caseId: string, phase: 1 | 2 | 3): React.ReactNode {
           {/* Offshore Cash Transfer */}
           {phase >= 3 && (
             <g className="phishing-packet">
-              <rect x="33" y="8" width="6" height="4" fill="#4ade80" />
-              <rect x="35" y="9" width="2" height="2" fill="#14532d" />
+              <rect x="36" y="7" width="8" height="5" fill="#4ade80" />
+              <rect x="38" y="8" width="4" height="3" fill="#14532d" />
             </g>
           )}
         </>
@@ -132,35 +131,32 @@ function renderSceneArtwork(caseId: string, phase: 1 | 2 | 3): React.ReactNode {
           <rect width="64" height="20" fill="#0f172a" />
           <rect y="20" width="64" height="6" fill="#334155" />
           {/* Warehouse Roll-up Door */}
-          <rect x="4" y="3" width="18" height="17" fill="#1e293b" />
-          <rect x="5" y="6" width="16" height="1" fill="#475569" />
-          <rect x="5" y="10" width="16" height="1" fill="#475569" />
-          {/* X-Ray Scanner Arch on Right */}
+          <rect x="4" y="3" width="16" height="17" fill="#1e293b" />
+          <rect x="5" y="6" width="14" height="1" fill="#475569" />
+          <rect x="5" y="10" width="14" height="1" fill="#475569" />
+          {/* X-Ray Scanner Arch on Right with Sweeping Beam */}
           <rect x="46" y="7" width="12" height="13" fill="#334155" />
           <rect x="48" y="10" width="8" height="10" fill="#020617" />
           <rect x="49" y="8" width="6" height="1" fill="#38bdf8" className="led-blink-1" />
-          {/* Wooden Crate */}
-          <rect x="26" y="12" width="10" height="8" fill="#a46b3e" />
-          <rect x="27" y="13" width="8" height="6" fill="#78350f" />
-          <rect x="27" y="15" width="8" height="1" fill="#a46b3e" />
+          <rect x="48" y="12" width="8" height="1" fill="#38bdf8" opacity="0.45" className="led-blink-2" />
+          {/* Wooden Crate shifting toward bypass */}
+          <g transform={`translate(${phase === 3 ? 6 : 0}, 0)`}>
+            <rect x="26" y="12" width="10" height="8" fill="#a46b3e" />
+            <rect x="27" y="13" width="8" height="6" fill="#78350f" />
+            <rect x="27" y="15" width="8" height="1" fill="#a46b3e" />
+            {phase >= 2 && (
+              <g className="alert-flash">
+                <rect x="29" y="14" width="4" height="2" fill="#ef4444" />
+                <rect x="30" y="14" width="2" height="1" fill="#fef08a" />
+              </g>
+            )}
+          </g>
           {/* Silhouette */}
           <g className="silhouette-bob">
             <rect x="19" y="8" width="4" height="4" fill="#020617" />
             <rect x="18" y="12" width="6" height="8" fill="#090d16" />
             <rect x="23" y="14" width="3" height="1" fill="#020617" className="silhouette-arm" />
           </g>
-          {/* Diplomatic Red Tag */}
-          {phase >= 2 && (
-            <g className="alert-flash">
-              <rect x="29" y="14" width="4" height="2" fill="#ef4444" />
-              <rect x="30" y="14" width="2" height="1" fill="#fef08a" />
-            </g>
-          )}
-          {phase >= 3 && (
-            <g className="phishing-packet">
-              <rect x="37" y="11" width="5" height="3" fill="#a78bfa" />
-            </g>
-          )}
         </>
       );
 
@@ -306,12 +302,15 @@ function renderSceneArtwork(caseId: string, phase: 1 | 2 | 3): React.ReactNode {
     case 'case-cyber-02':
       return (
         <>
-          <rect width="64" height="20" fill="#291d16" />
-          <rect y="20" width="64" height="6" fill="#452b1c" />
-          {/* Café Counter & Coffee Machine */}
-          <rect x="4" y="13" width="22" height="7" fill="#78350f" />
+          {/* Warm Morning Café Window */}
+          <rect width="64" height="20" fill="#3b2618" />
+          <rect y="20" width="64" height="6" fill="#5c3a21" />
+          <rect x="22" y="2" width="12" height="8" fill="#fde68a" />
+          <rect x="27" y="2" width="2" height="8" fill="#78350f" />
+          {/* Café Counter & Coffee Machine with Steam */}
+          <rect x="4" y="13" width="16" height="7" fill="#78350f" />
           <rect x="8" y="8" width="6" height="5" fill="#94a3b8" />
-          <rect x="10" y="10" width="2" height="2" fill="#38bdf8" />
+          <rect x="10" y="5" width="1" height="2" fill="#f8fafc" opacity="0.6" className="led-blink-1" />
           {/* Table & Wall Router */}
           <rect x="36" y="15" width="14" height="5" fill="#a46b3e" />
           <rect x="54" y="14" width="5" height="3" fill="#1e293b" />
@@ -337,34 +336,36 @@ function renderSceneArtwork(caseId: string, phase: 1 | 2 | 3): React.ReactNode {
     case 'case-narcotics-02':
       return (
         <>
-          <rect width="64" height="20" fill="#1e3a5f" />
-          <rect y="20" width="64" height="6" fill="#334155" />
+          {/* Sunny Suburban Sky */}
+          <rect width="64" height="20" fill="#0284c7" />
+          <rect y="20" width="64" height="6" fill="#475569" />
+          <rect x="55" y="2" width="5" height="5" fill="#fde047" />
           {/* House 24 (Left) */}
-          <rect x="6" y="9" width="16" height="11" fill="#fef6e4" />
-          <rect x="5" y="6" width="18" height="3" fill="#b45309" />
-          <rect x="12" y="13" width="4" height="7" fill="#78350f" />
-          <rect x="8" y="11" width="3" height="2" fill="#0f172a" />
+          <rect x="4" y="9" width="16" height="11" fill="#fef6e4" />
+          <rect x="3" y="6" width="18" height="3" fill="#b45309" />
+          <rect x="10" y="13" width="4" height="7" fill="#78350f" />
           {/* House 42 (Right) */}
-          <rect x="42" y="9" width="16" height="11" fill="#fef6e4" />
-          <rect x="41" y="6" width="18" height="3" fill="#047857" />
-          <rect x="48" y="13" width="4" height="7" fill="#78350f" />
-          <rect x="44" y="11" width="3" height="2" fill="#0f172a" />
-          {/* Rider Silhouette */}
-          <g className="silhouette-bob">
-            <rect x="26" y="9" width="4" height="4" fill="#020617" />
-            <rect x="25" y="13" width="6" height="7" fill="#090d16" />
+          <rect x="44" y="9" width="16" height="11" fill="#fef6e4" />
+          <rect x="43" y="6" width="18" height="3" fill="#047857" />
+          <rect x="50" y="13" width="4" height="7" fill="#78350f" />
+          {/* Delivery Scooter Rider moving from House 42 to House 24 */}
+          <g transform={`translate(${phase === 1 ? 14 : phase === 2 ? 0 : -6}, 0)`}>
+            <rect x="24" y="15" width="9" height="3" fill="#ef4444" />
+            <rect x="25" y="18" width="3" height="2" fill="#090d16" />
+            <rect x="30" y="18" width="3" height="2" fill="#090d16" />
+            <rect x="26" y="9" width="4" height="6" fill="#020617" />
           </g>
           {/* White Medicine Box dropped at House 24 */}
           {phase >= 2 && (
             <g className={phase === 2 ? 'phishing-packet' : ''}>
-              <rect x="17" y="17" width="4" height="3" fill="#f8fafc" />
-              <rect x="18" y="18" width="2" height="1" fill="#ef4444" />
+              <rect x="16" y="17" width="4" height="3" fill="#f8fafc" />
+              <rect x="17" y="18" width="2" height="1" fill="#ef4444" />
             </g>
           )}
           {phase >= 3 && (
             <g className="alert-flash">
-              <rect x="17" y="12" width="4" height="3" fill="#ef4444" />
-              <rect x="18" y="13" width="2" height="1" fill="#fef08a" />
+              <rect x="16" y="12" width="4" height="3" fill="#ef4444" />
+              <rect x="17" y="13" width="2" height="1" fill="#fef08a" />
             </g>
           )}
         </>
@@ -375,10 +376,10 @@ function renderSceneArtwork(caseId: string, phase: 1 | 2 | 3): React.ReactNode {
         <>
           <rect width="64" height="20" fill="#1e1b2e" />
           <rect y="20" width="64" height="6" fill="#451a03" />
-          {/* Bakery Display Case & Cake */}
-          <rect x="6" y="11" width="16" height="9" fill="#64748b" />
-          <rect x="7" y="12" width="14" height="5" fill="#bae6fd" />
-          <rect x="10" y="14" width="5" height="3" fill="#78350f" />
+          {/* Bakery Fridge (opens with yellow light in Phase 2!) */}
+          <rect x="6" y="6" width="11" height="14" fill="#cbd5e1" />
+          <rect x="17" y="7" width={phase >= 2 ? 6 : 0} height="12" fill="#fef08a" opacity="0.4" />
+          <rect x="9" y="13" width="5" height="3" fill="#78350f" />
           {/* Chef Mascot Statue */}
           {phase < 3 ? (
             <g>
@@ -395,10 +396,10 @@ function renderSceneArtwork(caseId: string, phase: 1 | 2 | 3): React.ReactNode {
             </g>
           )}
           {/* Hungry Silhouette sneaking cake */}
-          <g className="silhouette-bob">
-            <rect x="28" y="9" width="4" height="4" fill="#020617" />
-            <rect x="27" y="13" width="6" height="7" fill="#090d16" />
-            <rect x="33" y="14" width="3" height="2" fill="#78350f" />
+          <g className="silhouette-bob" transform={`translate(${phase >= 2 ? 6 : 0}, 0)`}>
+            <rect x="24" y="9" width="4" height="4" fill="#020617" />
+            <rect x="23" y="13" width="6" height="7" fill="#090d16" />
+            <rect x="29" y="14" width="4" height="2" fill="#78350f" />
           </g>
         </>
       );

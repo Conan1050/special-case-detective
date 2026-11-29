@@ -20,8 +20,12 @@
 - **ปรับปรุงโจทย์ตามระดับดาว (`/case-qa-review`):**
   - `src/data/cases/casesBatch2.ts`: ตัดคำใบ้เฉลย POS/Tense ล่วงหน้าใน `promptThai` สำหรับคดีระดับ 3–5 ดาว (`int1-c3`, `nar1-c1`, `mur1-c1`, `mur1-c2`) ส่วนคดี 1–2 ดาวยังคงคำใบ้ไว้สำหรับผู้เริ่มต้น
   - `src/data/cases/casesBatch3.ts`: เพิ่มรายละเอียดลวงในโจทย์ Reading `mur2-c2` (`HOM-020`) ให้ต้องอ่านจับใจความจริง
+- **ฟีเจอร์ใหม่ (Pre-Case & Arrest Cutscenes — 8 คดี ฉากไม่ซ้ำกัน):**
+  - `src/components/CaseIntroCutscene.tsx`: ปรับฉาก Pre-Case ให้มีโทนแสง, องค์ประกอบ, และการเคลื่อนไหวเฉพาะตัวทั้ง 8 คดี (เช่น รถส่งของวิ่ง, ตู้เย็นเปิดไฟ, ลำแสงสแกนเนอร์, ห้องตึกสูง)
+  - `src/components/CaseArrestCutscene.tsx`, `src/components/PixelAvatar.tsx`: Export `PixelCharacterSprite` เพื่อให้นักสืบ/ผู้กำกับ/คนร้ายหน้าตาตรงกับตอนสอบปากคำ 100%, พร้อมฉากจับกุมและตอนจบเฟส 3 ที่แตกต่างกันทุกคดี, ป้ายฟอนต์ Pixel (`Silkscreen`), และใช้ `PixelIcon` (Material Symbols Sharp) แทนอิโมจิทั้งหมด
+  - `src/components/InvestigationView.tsx`, `src/index.css`: เชื่อม `showArrestCutscene` สำหรับทุกคดีเมื่อชี้ตัวคนร้ายถูกต้อง + แอนิเมชันไซเรน/ตราประทับ
 - **Build & QA ล่าสุด:**
-  - `npm.cmd run build` ผ่าน (48 modules, 0 errors)
+  - `npm.cmd run build` ผ่าน (49 modules, 0 errors)
   - Headless QA Audit (Vite SSR + Node): 8 คดี, 24 โจทย์, 5 ของแต่ง, Daily Board (Day 1–15), และ Cutscene 8 คดี **ผ่าน 0 P0 bugs**; พบ P1 Dictionary coverage `82.4%` (ขาดคำพื้นฐานเช่น `hq`, `pm`, `play`, `yes`, `voicemail`, `app`)
   - วิเคราะห์ฟีดแบ็ก Google Sheet 10 รายการแล้ว (เฉลี่ย 4.5/5.0)
 
