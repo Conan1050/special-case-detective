@@ -98,20 +98,87 @@ export function playPixelSfx(type: 'click' | 'correct' | 'wrong' | 'case_win' | 
   if (type === 'click') {
     playTone(520, now, 0.05, 'square', 0.04);
   } else if (type === 'correct') {
-    playTone(523.25, now, 0.09, 'square', 0.05);
-    playTone(659.25, now + 0.08, 0.14, 'square', 0.05);
+    playTone(523.25, now, 0.09, 'square', 0.07);
+    playTone(659.25, now + 0.08, 0.09, 'square', 0.07);
+    playTone(783.99, now + 0.16, 0.18, 'triangle', 0.09);
   } else if (type === 'wrong') {
-    playTone(220, now, 0.12, 'sawtooth', 0.05);
-    playTone(170, now + 0.11, 0.18, 'sawtooth', 0.05);
+    playTone(210, now, 0.13, 'sawtooth', 0.07);
+    playTone(145, now + 0.12, 0.22, 'sawtooth', 0.075);
   } else if (type === 'case_win') {
-    playTone(523.25, now, 0.1, 'square', 0.05);
-    playTone(659.25, now + 0.1, 0.1, 'square', 0.05);
-    playTone(783.99, now + 0.2, 0.1, 'square', 0.05);
-    playTone(1046.5, now + 0.3, 0.28, 'square', 0.06);
+    playTone(523.25, now, 0.1, 'square', 0.06);
+    playTone(659.25, now + 0.1, 0.1, 'square', 0.06);
+    playTone(783.99, now + 0.2, 0.1, 'square', 0.06);
+    playTone(1046.5, now + 0.3, 0.28, 'square', 0.07);
   } else if (type === 'new_day') {
     playTone(392, now, 0.1, 'triangle', 0.06);
     playTone(493.88, now + 0.1, 0.1, 'triangle', 0.06);
     playTone(587.33, now + 0.2, 0.2, 'triangle', 0.06);
+  }
+}
+
+let bgmTimer: number | null = null;
+let bgmStep = 0;
+
+// Soft Noir / Lo-Fi Detective progression (Dm7 -> G7 -> Cmaj7 -> A7)
+const BGM_CHORDS: { bass: number; pad: number[] }[] = [
+  { bass: 146.83, pad: [293.66, 349.23, 440.0, 523.25] }, // Dm7
+  { bass: 196.0, pad: [246.94, 293.66, 349.23, 392.0] },  // G7
+  { bass: 130.81, pad: [261.63, 329.63, 392.0, 493.88] }, // Cmaj7
+  { bass: 110.0, pad: [220.0, 277.18, 329.63, 392.0] },   // A7
+];
+
+function playBgmBar(): void {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  if (ctx.state === 'suspended') {
+    void ctx.resume();
+  }
+  const chord = BGM_CHORDS[bgmStep % BGM_CHORDS.length];
+  bgmStep++;
+  const now = ctx.currentTime;
+
+  // Warm soft bass
+  const bassOsc = ctx.createOscillator();
+  const bassGain = ctx.createGain();
+  bassOsc.type = 'triangle';
+  bassOsc.frequency.setValueAtTime(chord.bass, now);
+  bassGain.gain.setValueAtTime(0.001, now);
+  bassGain.gain.linearRampToValueAtTime(0.024, now + 0.12);
+  bassGain.gain.exponentialRampToValueAtTime(0.001, now + 2.2);
+  bassOsc.connect(bassGain);
+  bassGain.connect(ctx.destination);
+  bassOsc.start(now);
+  bassOsc.stop(now + 2.25);
+
+  // Soft lo-fi arpeggio pad
+  chord.pad.forEach((freq, idx) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const t = now + idx * 0.42;
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(0.0008, t);
+    gain.gain.linearRampToValueAtTime(0.012, t + 0.08);
+    gain.gain.exponentialRampToValueAtTime(0.0008, t + 1.15);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 1.2);
+  });
+}
+
+export function startDetectiveBgm(): void {
+  if (typeof window === 'undefined') return;
+  if (bgmTimer !== null) return;
+  playBgmBar();
+  bgmTimer = window.setInterval(playBgmBar, 2400);
+}
+
+export function stopDetectiveBgm(): void {
+  if (typeof window === 'undefined') return;
+  if (bgmTimer !== null) {
+    window.clearInterval(bgmTimer);
+    bgmTimer = null;
   }
 }
 

@@ -136,12 +136,40 @@ export interface DetectiveCase {
   verdictSummaryThai: string;
 }
 
+export type DetectiveOutfitId = 'classic' | 'noir' | 'cyber' | 'formal';
+
+export type DeskItemId = 'potted_plant' | 'typewriter' | 'gramophone' | 'globe';
+
+export type DeskSlotId = 'left' | 'center' | 'right';
+
+export interface DetectiveOutfit {
+  id: DetectiveOutfitId;
+  nameThai: string;
+  price: number;
+  hat: string;
+  outfit: string;
+  accent: string;
+  descThai: string;
+}
+
+export interface DeskStationItem {
+  id: DeskItemId;
+  icon: string;
+  nameThai: string;
+  price: number;
+  descThai: string;
+}
+
 export interface PlayerProgress {
   day: number;
   xp: number;
   cash: number;
   skillXp: SkillXpMap;
   ownedUpgrades: OfficeUpgradeId[];
+  ownedOutfits?: DetectiveOutfitId[];
+  equippedOutfit?: DetectiveOutfitId;
+  ownedDeskItems?: DeskItemId[];
+  placedDeskSlots?: Partial<Record<DeskSlotId, DeskItemId>>;
   coffeeShieldUsedDay: number;
   catHintUsedDay: number;
   solvedCaseIds: string[];

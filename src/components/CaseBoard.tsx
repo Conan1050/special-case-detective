@@ -1,7 +1,18 @@
 import React from 'react';
 import { CATEGORY_META } from '../data/cases';
 import { DETECTIVE_RANKS, getRankInfo } from '../data/officeUpgrades';
-import type { DetectiveCase, OfficeUpgrade, OfficeUpgradeId, SkillXpMap, VocabNote } from '../types/game';
+import type {
+  DeskItemId,
+  DeskSlotId,
+  DeskStationItem,
+  DetectiveCase,
+  DetectiveOutfit,
+  DetectiveOutfitId,
+  OfficeUpgrade,
+  OfficeUpgradeId,
+  SkillXpMap,
+  VocabNote,
+} from '../types/game';
 import { OfficeShopPanel } from './OfficeShopPanel';
 import { PixelAvatar } from './PixelAvatar';
 import { PixelIcon } from './PixelIcon';
@@ -15,6 +26,10 @@ interface CaseBoardProps {
   cash: number;
   skillXp: SkillXpMap;
   ownedUpgrades: OfficeUpgradeId[];
+  ownedOutfits: DetectiveOutfitId[];
+  equippedOutfit: DetectiveOutfitId;
+  ownedDeskItems: DeskItemId[];
+  placedDeskSlots: Partial<Record<DeskSlotId, DeskItemId>>;
   dailyCases: DetectiveCase[];
   coldCases: DetectiveCase[];
   closedCases: DetectiveCase[];
@@ -23,7 +38,11 @@ interface CaseBoardProps {
   activeDrawer: BoardDrawerTab;
   tutorialStep?: number | null;
   onSetDrawer: (tab: BoardDrawerTab) => void;
+  onOpenTutoring: () => void;
   onBuyUpgrade: (upgrade: OfficeUpgrade) => void;
+  onBuyOrEquipOutfit: (outfit: DetectiveOutfit) => void;
+  onBuyDeskItem: (item: DeskStationItem) => void;
+  onPlaceDeskItem: (slot: DeskSlotId, itemId: DeskItemId | null) => void;
   onSelectCase: (c: DetectiveCase) => void;
   onNextDay: () => void;
 }
@@ -34,6 +53,10 @@ export const CaseBoard: React.FC<CaseBoardProps> = ({
   cash,
   skillXp,
   ownedUpgrades,
+  ownedOutfits,
+  equippedOutfit,
+  ownedDeskItems,
+  placedDeskSlots,
   dailyCases,
   coldCases,
   closedCases,
@@ -42,7 +65,11 @@ export const CaseBoard: React.FC<CaseBoardProps> = ({
   activeDrawer,
   tutorialStep = null,
   onSetDrawer,
+  onOpenTutoring,
   onBuyUpgrade,
+  onBuyOrEquipOutfit,
+  onBuyDeskItem,
+  onPlaceDeskItem,
   onSelectCase,
   onNextDay,
 }) => {
@@ -80,7 +107,14 @@ export const CaseBoard: React.FC<CaseBoardProps> = ({
               className={`pixel-btn ${activeDrawer === 'shop' ? 'pixel-btn-primary' : 'pixel-btn-slate'}`}
               onClick={() => toggleTab('shop')}
             >
-              <PixelIcon name="storefront" size={16} /> แต่งสำนักงาน ({ownedUpgrades.length}/5)
+              <PixelIcon name="storefront" size={16} /> แต่งสำนักงาน & ชุด ({ownedUpgrades.length}/5)
+            </button>
+            <button
+              type="button"
+              className="pixel-btn pixel-btn-amber"
+              onClick={onOpenTutoring}
+            >
+              <PixelIcon name="school" size={16} /> ติวพิเศษจุดอ่อน
             </button>
             <button
               type="button"
@@ -102,14 +136,26 @@ export const CaseBoard: React.FC<CaseBoardProps> = ({
 
       {/* Drawers */}
       {activeDrawer === 'skills' && (
-        <SkillProfilePanel totalXp={xp} skillXp={skillXp} onClose={() => onSetDrawer('none')} />
+        <SkillProfilePanel
+          totalXp={xp}
+          skillXp={skillXp}
+          onOpenTutoring={onOpenTutoring}
+          onClose={() => onSetDrawer('none')}
+        />
       )}
 
       {activeDrawer === 'shop' && (
         <OfficeShopPanel
           cash={cash}
           ownedUpgrades={ownedUpgrades}
+          ownedOutfits={ownedOutfits}
+          equippedOutfit={equippedOutfit}
+          ownedDeskItems={ownedDeskItems}
+          placedDeskSlots={placedDeskSlots}
           onBuyUpgrade={onBuyUpgrade}
+          onBuyOrEquipOutfit={onBuyOrEquipOutfit}
+          onBuyDeskItem={onBuyDeskItem}
+          onPlaceDeskItem={onPlaceDeskItem}
           onClose={() => onSetDrawer('none')}
         />
       )}

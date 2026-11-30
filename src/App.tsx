@@ -6,17 +6,23 @@ import { InvestigationView } from './components/InvestigationView';
 import { PixelAvatar } from './components/PixelAvatar';
 import { PixelIcon } from './components/PixelIcon';
 import { PixelSceneBanner } from './components/PixelSceneBanner';
+import { SkillTutoringModal } from './components/SkillTutoringModal';
 import { TitleScreen } from './components/TitleScreen';
 import { ALL_CASES, pickDailyBoardCases } from './data/cases';
 import { getRankInfo } from './data/officeUpgrades';
 import type {
+  DeskItemId,
+  DeskSlotId,
+  DeskStationItem,
   DetectiveCase,
+  DetectiveOutfit,
+  EnglishSkillFocus,
   OfficeUpgrade,
   PlayerProgress,
   SkillXpMap,
   VocabNote,
 } from './types/game';
-import { playPixelSfx } from './utils/audio';
+import { playPixelSfx, startDetectiveBgm, stopDetectiveBgm } from './utils/audio';
 
 const STORAGE_KEY = 'special_detective_progress_v1';
 
@@ -36,6 +42,10 @@ function createFreshProgress(soundEnabled = true): PlayerProgress {
     cash: 500,
     skillXp: { ...DEFAULT_SKILL_XP },
     ownedUpgrades: [],
+    ownedOutfits: ['classic'],
+    equippedOutfit: 'classic',
+    ownedDeskItems: [],
+    placedDeskSlots: {},
     coffeeShieldUsedDay: 0,
     catHintUsedDay: -1,
     solvedCaseIds: [],
@@ -63,6 +73,10 @@ function getInitialProgress(): PlayerProgress {
           cash: parsed.cash ?? 500,
           skillXp: { ...DEFAULT_SKILL_XP, ...(parsed.skillXp ?? {}) },
           ownedUpgrades: parsed.ownedUpgrades ?? [],
+          ownedOutfits: parsed.ownedOutfits ?? ['classic'],
+          equippedOutfit: parsed.equippedOutfit ?? 'classic',
+          ownedDeskItems: parsed.ownedDeskItems ?? [],
+          placedDeskSlots: parsed.placedDeskSlots ?? {},
           coffeeShieldUsedDay: parsed.coffeeShieldUsedDay ?? 0,
           catHintUsedDay: parsed.catHintUsedDay ?? -1,
           solvedCaseIds: solvedIds,
@@ -87,10 +101,21 @@ export function App() {
   const [pendingCutsceneCaseId, setPendingCutsceneCaseId] = useState<string | null>(null);
   const [activeDrawer, setActiveDrawer] = useState<BoardDrawerTab>('none');
   const [showHelpModal, setShowHelpModal] = useState<boolean>(false);
+  const [showTutorModal, setShowTutorModal] = useState<boolean>(false);
+  const [bgmEnabled, setBgmEnabled] = useState<boolean>(true);
 
   useEffect(() => {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
   }, [progress]);
+
+  useEffect(() => {
+    if (!showTitleScreen && bgmEnabled) {
+      startDetectiveBgm();
+    } else {
+      stopDetectiveBgm();
+    }
+    return () => stopDetectiveBgm();
+  }, [showTitleScreen, bgmEnabled]);
 
   const { current: currentRank } = useMemo(() => getRankInfo(progress.xp), [progress.xp]);
 
@@ -176,6 +201,67 @@ export function App() {
     });
   };
 
+  const handleBuyOrEquipOutfit = (outfit: DetectiveOutfit) => {
+    const owned = progress.ownedOutfits ?? ['classic'];
+    if (owned.includes(outfit.id)) {
+      playPixelSfx('click', progress.soundEnabled);
+      setProgress((prev) => ({ ...prev, equippedOutfit: outfit.id }));
+      return;
+    }
+    if (progress.cash < outfit.price) return;
+    playPixelSfx('correct', progress.soundEnabled);
+    setProgress((prev) => ({
+      ...prev,
+      cash: prev.cash - outfit.price,
+      ownedOutfits: [...(prev.ownedOutfits ?? ['classic']), outfit.id],
+      equippedOutfit: outfit.id,
+    }));
+  };
+
+  const handleBuyDeskItem = (item: DeskStationItem) => {
+    const owned = progress.ownedDeskItems ?? [];
+    if (owned.includes(item.id) || progress.cash < item.price) return;
+    playPixelSfx('correct', progress.soundEnabled);
+    setProgress((prev) => {
+      const nextPlaced = { ...(prev.placedDeskSlots ?? {}) };
+      const freeSlot = (['left', 'center', 'right'] as DeskSlotId[]).find((s) => !nextPlaced[s]);
+      if (freeSlot) nextPlaced[freeSlot] = item.id;
+      return {
+        ...prev,
+        cash: prev.cash - item.price,
+        ownedDeskItems: [...(prev.ownedDeskItems ?? []), item.id],
+        placedDeskSlots: nextPlaced,
+      };
+    });
+  };
+
+  const handlePlaceDeskItem = (slot: DeskSlotId, itemId: DeskItemId | null) => {
+    playPixelSfx('click', progress.soundEnabled);
+    setProgress((prev) => {
+      const nextPlaced = { ...(prev.placedDeskSlots ?? {}) };
+      if (itemId) {
+        (['left', 'center', 'right'] as DeskSlotId[]).forEach((s) => {
+          if (nextPlaced[s] === itemId) delete nextPlaced[s];
+        });
+        nextPlaced[slot] = itemId;
+      } else {
+        delete nextPlaced[slot];
+      }
+      return { ...prev, placedDeskSlots: nextPlaced };
+    });
+  };
+
+  const handleGainSkillXp = (skill: EnglishSkillFocus, amount: number) => {
+    setProgress((prev) => ({
+      ...prev,
+      xp: prev.xp + amount,
+      skillXp: {
+        ...prev.skillXp,
+        [skill]: (prev.skillXp[skill] ?? 0) + amount,
+      },
+    }));
+  };
+
   const handleCaseSolved = (
     caseItem: DetectiveCase,
     unlockedVocab: VocabNote[],
@@ -236,10 +322,13 @@ export function App() {
   return (
     <div className="game-shell">
       <header className="game-header pixel-panel">
-        <PixelSceneBanner ownedUpgrades={progress.ownedUpgrades} />
+        <PixelSceneBanner
+          ownedUpgrades={progress.ownedUpgrades}
+          placedDeskSlots={progress.placedDeskSlots}
+        />
         <div className="hud-bar">
           <div className="hud-player">
-            <PixelAvatar avatarId="detective" size={76} />
+            <PixelAvatar avatarId="detective" size={76} outfitId={progress.equippedOutfit} />
             <div>
               <h1 className="game-title">SPECIAL CASE DETECTIVE</h1>
               <div className="rank-label">
@@ -276,6 +365,17 @@ export function App() {
               className="pixel-btn pixel-btn-sm pixel-btn-slate"
               onClick={() => {
                 playPixelSfx('click', progress.soundEnabled);
+                setBgmEnabled((b) => !b);
+              }}
+            >
+              <PixelIcon name={bgmEnabled ? 'music_note' : 'music_off'} size={16} />
+              {bgmEnabled ? 'BGM ON' : 'BGM OFF'}
+            </button>
+            <button
+              type="button"
+              className="pixel-btn pixel-btn-sm pixel-btn-slate"
+              onClick={() => {
+                playPixelSfx('click', progress.soundEnabled);
                 setShowHelpModal(true);
               }}
             >
@@ -295,6 +395,14 @@ export function App() {
       </header>
 
       <main className="game-main">
+        {showTutorModal && (
+          <SkillTutoringModal
+            skillXp={progress.skillXp}
+            soundEnabled={progress.soundEnabled}
+            onGainSkillXp={handleGainSkillXp}
+            onClose={() => setShowTutorModal(false)}
+          />
+        )}
         {showHelpModal && (
           <div className="help-modal-backdrop" role="dialog" aria-modal="true" aria-label="วิธีเล่นเกม">
             <div className="pixel-panel help-modal-card">
@@ -349,6 +457,10 @@ export function App() {
         {tutorialStep !== null && (
           <ChiefCoachBar
             step={tutorialStep}
+            onNext={() => {
+              playPixelSfx('click', progress.soundEnabled);
+              setTutorialStep((s) => (s !== null && s < 6 ? s + 1 : null));
+            }}
             onSkip={() => {
               playPixelSfx('click', progress.soundEnabled);
               setTutorialStep(null);
@@ -394,6 +506,10 @@ export function App() {
             cash={progress.cash}
             skillXp={progress.skillXp}
             ownedUpgrades={progress.ownedUpgrades}
+            ownedOutfits={progress.ownedOutfits ?? ['classic']}
+            equippedOutfit={progress.equippedOutfit ?? 'classic'}
+            ownedDeskItems={progress.ownedDeskItems ?? []}
+            placedDeskSlots={progress.placedDeskSlots ?? {}}
             dailyCases={dailyCases}
             coldCases={coldCases}
             closedCases={closedCases}
@@ -405,7 +521,14 @@ export function App() {
               playPixelSfx('click', progress.soundEnabled);
               setActiveDrawer(tab);
             }}
+            onOpenTutoring={() => {
+              playPixelSfx('click', progress.soundEnabled);
+              setShowTutorModal(true);
+            }}
             onBuyUpgrade={handleBuyUpgrade}
+            onBuyOrEquipOutfit={handleBuyOrEquipOutfit}
+            onBuyDeskItem={handleBuyDeskItem}
+            onPlaceDeskItem={handlePlaceDeskItem}
             onSelectCase={(c) => {
               playPixelSfx('click', progress.soundEnabled);
               setActiveCaseId(c.id);

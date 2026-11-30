@@ -671,6 +671,91 @@ body {
   flex-wrap: wrap;
 }
 
+.shop-tabs-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.desk-slot-btns {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tutor-modal-card {
+  max-width: 720px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.tutor-intro-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #1e293b;
+  border: 2px solid #334155;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+
+.tutor-intro-text {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #e2e8f0;
+  line-height: 1.5;
+}
+
+.tutor-skill-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.tutor-cheatsheet {
+  background: rgba(15, 23, 42, 0.9);
+  border: 2px solid;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+}
+
+.tutor-cheatsheet-title {
+  font-weight: 700;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tutor-cheatsheet ul {
+  margin: 0;
+  padding-left: 18px;
+  color: #cbd5e1;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.tutor-drills-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tutor-drill-card {
+  background: #1e293b;
+  border: 2px solid #334155;
+  padding: 12px;
+}
+
+.tutor-drill-head {
+  font-weight: 700;
+  color: #fef08a;
+  margin-bottom: 8px;
+  font-size: 0.92rem;
+}
+
 .opt-letter {
   background: #334155;
   color: var(--gold);
@@ -695,28 +780,51 @@ body {
   background: #064e3b;
   border-color: #10b981;
   color: #ecfdf5;
+  padding: 14px 16px;
 }
 
 .clue-unlocked-line {
-  margin-bottom: 6px;
+  margin-bottom: 10px;
   color: #fde047;
+  line-height: 1.5;
 }
 
-.thai-explain-line {
-  margin-bottom: 8px;
+.thai-explain-card {
+  background: rgba(2, 44, 34, 0.72);
+  border-left: 3px solid #34d399;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+
+.thai-explain-head {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #6ee7b7;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.thai-explain-body {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.65;
+  color: #f1f5f9;
 }
 
 .vocab-inline-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 }
 
 .vocab-chip {
-  background: #022c22;
-  border: 2px solid #34d399;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(52, 211, 153, 0.35);
   padding: 3px 8px;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
+  color: #cbd5e1;
 }
 
 .warning-note {
@@ -1887,6 +1995,25 @@ body {
 
 .chief-coach-actions {
   flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.coach-skip-link {
+  background: none;
+  border: none;
+  color: #94a3b8;
+  font-size: 0.74rem;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+  font-family: inherit;
+}
+
+.coach-skip-link:hover {
+  color: #e2e8f0;
 }
 
 @media (max-width: 640px) {

@@ -1,11 +1,54 @@
 import React from 'react';
-import type { OfficeUpgradeId } from '../types/game';
+import type { DeskItemId, DeskSlotId, OfficeUpgradeId } from '../types/game';
 
 interface PixelSceneBannerProps {
   ownedUpgrades: OfficeUpgradeId[];
+  placedDeskSlots?: Partial<Record<DeskSlotId, DeskItemId>>;
 }
 
-export const PixelSceneBanner: React.FC<PixelSceneBannerProps> = ({ ownedUpgrades }) => {
+function renderDeskItem(itemId: DeskItemId | undefined, x: number) {
+  if (!itemId) return null;
+  switch (itemId) {
+    case 'potted_plant':
+      return (
+        <g transform={`translate(${x}, 10)`}>
+          <rect x="1" y="3" width="3" height="2" fill="#b45309" />
+          <rect x="2" y="1" width="1" height="2" fill="#22c55e" />
+          <rect x="1" y="2" width="1" height="1" fill="#4ade80" />
+          <rect x="3" y="2" width="1" height="1" fill="#16a34a" />
+        </g>
+      );
+    case 'typewriter':
+      return (
+        <g transform={`translate(${x}, 10)`}>
+          <rect x="0" y="2" width="5" height="3" fill="#334155" />
+          <rect x="1" y="0" width="3" height="2" fill="#f8fafc" />
+          <rect x="1" y="3" width="3" height="1" fill="#94a3b8" />
+        </g>
+      );
+    case 'gramophone':
+      return (
+        <g transform={`translate(${x}, 10)`}>
+          <rect x="0" y="3" width="5" height="2" fill="#78350f" />
+          <rect x="1" y="1" width="2" height="2" fill="#facc15" />
+          <rect x="2" y="0" width="3" height="2" fill="#fbbf24" />
+        </g>
+      );
+    case 'globe':
+      return (
+        <g transform={`translate(${x}, 10)`}>
+          <rect x="1" y="4" width="3" height="1" fill="#d97706" />
+          <rect x="1" y="1" width="3" height="3" fill="#0284c7" />
+          <rect x="2" y="1" width="1" height="2" fill="#4ade80" />
+        </g>
+      );
+  }
+}
+
+export const PixelSceneBanner: React.FC<PixelSceneBannerProps> = ({
+  ownedUpgrades,
+  placedDeskSlots = {},
+}) => {
   const has = (id: OfficeUpgradeId) => ownedUpgrades.includes(id);
 
   return (
@@ -116,6 +159,11 @@ export const PixelSceneBanner: React.FC<PixelSceneBannerProps> = ({ ownedUpgrade
         {/* Police Badge Wall Plaque */}
         <rect x="59" y="3" width="3" height="4" fill="#facc15" />
         <rect x="60" y="4" width="1" height="2" fill="#1d4ed8" />
+
+        {/* Heartopia-style Placed Desk Station Items */}
+        {renderDeskItem(placedDeskSlots.left, 7)}
+        {renderDeskItem(placedDeskSlots.center, 22)}
+        {renderDeskItem(placedDeskSlots.right, 41)}
       </svg>
     </div>
   );

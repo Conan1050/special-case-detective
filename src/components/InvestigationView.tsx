@@ -10,6 +10,7 @@ import type {
 } from '../types/game';
 import { playPixelSfx, speakEvidenceAudio, stopEvidenceAudio } from '../utils/audio';
 import { CaseArrestCutscene } from './CaseArrestCutscene';
+import { CaseWarningCutscene } from './CaseWarningCutscene';
 import { InteractiveEnglishText } from './InteractiveEnglishText';
 import { LiveSubtitleBox } from './LiveSubtitleBox';
 import { PixelAvatar } from './PixelAvatar';
@@ -99,6 +100,9 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
   const [accusedSuspectId, setAccusedSuspectId] = useState<string | null>(null);
   const [verdictResult, setVerdictResult] = useState<'won' | 'lost' | null>(null);
   const [showArrestCutscene, setShowArrestCutscene] = useState(false);
+  const [wrongAttemptsCount, setWrongAttemptsCount] = useState(0);
+  const [showThreeMistakeWarning, setShowThreeMistakeWarning] = useState(false);
+  const [warningShown, setWarningShown] = useState(false);
   const autoAdvanceTimerRef = useRef<number | null>(null);
 
   const clearAutoAdvance = () => {
@@ -333,6 +337,12 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
       } else {
         setMistakeMap((prev) => ({ ...prev, [ch.id]: true }));
         setFeedbackMap((prev) => ({ ...prev, [ch.id]: 'wrong' }));
+        const nextWrong = wrongAttemptsCount + 1;
+        setWrongAttemptsCount(nextWrong);
+        if (nextWrong >= 3 && !warningShown) {
+          setWarningShown(true);
+          setShowThreeMistakeWarning(true);
+        }
       }
     }
   };
@@ -350,6 +360,16 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
       setVerdictResult('lost');
     }
   };
+
+  if (showThreeMistakeWarning) {
+    return (
+      <CaseWarningCutscene
+        caseItem={activeCase}
+        soundEnabled={soundEnabled}
+        onContinue={() => setShowThreeMistakeWarning(false)}
+      />
+    );
+  }
 
   if (showArrestCutscene) {
     const culprit =
@@ -952,8 +972,11 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                           (+{!mistakeMap[ch.id] ? '40 First-Try!' : '25'} {skill.shortTag} EXP)
                         </span>
                       </div>
-                      <div className="thai-explain-line">
-                        <PixelIcon name="lightbulb" size={16} /> <strong>คำอธิบายภาษาอังกฤษ:</strong> {ch.thaiExplanation}
+                      <div className="thai-explain-card">
+                        <div className="thai-explain-head">
+                          <PixelIcon name="lightbulb" size={15} /> คำอธิบายภาษาอังกฤษ
+                        </div>
+                        <p className="thai-explain-body">{ch.thaiExplanation}</p>
                       </div>
                       <div className="vocab-inline-row">
                         {ch.vocabNotes.map((v) => (

@@ -1,4 +1,95 @@
-import type { DetectiveRank, OfficeUpgrade } from '../types/game';
+import type {
+  DeskItemId,
+  DeskStationItem,
+  DetectiveOutfit,
+  DetectiveOutfitId,
+  DetectiveRank,
+  OfficeUpgrade,
+} from '../types/game';
+
+export const DETECTIVE_OUTFITS: DetectiveOutfit[] = [
+  {
+    id: 'classic',
+    nameThai: 'โค้ทนักสืบคลาสสิก',
+    price: 0,
+    hat: '#785a3c',
+    outfit: '#9a7b56',
+    accent: '#d97706',
+    descThai: 'ชุดประจำตัวนักสืบสีน้ำตาลอบอุ่น พร้อมหมวกเฟโดราคู่ใจ',
+  },
+  {
+    id: 'noir',
+    nameThai: 'สูทสายลับ Noir Midnight',
+    price: 350,
+    hat: '#0f172a',
+    outfit: '#1e293b',
+    accent: '#ef4444',
+    descThai: 'สูทสีดำขรึมพร้อมเนคไทแดงเข้ม สไตล์นักสืบฟิล์มนัวร์',
+  },
+  {
+    id: 'cyber',
+    nameThai: 'แจ็กเก็ต Cyber Neon',
+    price: 500,
+    hat: '#0e7490',
+    outfit: '#164e63',
+    accent: '#22d3ee',
+    descThai: 'ชุดสืบสวนยุคไซเบอร์สีฟ้า-นีออน เท่ล้ำสมัย',
+  },
+  {
+    id: 'formal',
+    nameThai: 'สูทกิตติมศักดิ์ผู้บัญชาการ',
+    price: 750,
+    hat: '#1e3a8a',
+    outfit: '#1d4ed8',
+    accent: '#facc15',
+    descThai: 'ชุดทางการสีน้ำเงินเข้มประดับแถบทองระดับสารวัตรใหญ่',
+  },
+];
+
+export const OUTFIT_MAP: Record<DetectiveOutfitId, DetectiveOutfit> = {
+  classic: DETECTIVE_OUTFITS[0],
+  noir: DETECTIVE_OUTFITS[1],
+  cyber: DETECTIVE_OUTFITS[2],
+  formal: DETECTIVE_OUTFITS[3],
+};
+
+export const DESK_STATION_ITEMS: DeskStationItem[] = [
+  {
+    id: 'potted_plant',
+    icon: 'potted_plant',
+    nameThai: 'กระบองเพชรจิ๋ว Pixel',
+    price: 180,
+    descThai: 'วางประดับโต๊ะนักสืบให้ดูสดชื่นสบายตา (สไตล์แต่งห้อง)',
+  },
+  {
+    id: 'typewriter',
+    icon: 'keyboard',
+    nameThai: 'เครื่องพิมพ์ดีดวินเทจ',
+    price: 320,
+    descThai: 'สำหรับพิมพ์บันทึกสำนวนคดีบนโต๊ะทำงาน',
+  },
+  {
+    id: 'gramophone',
+    icon: 'album',
+    nameThai: 'เครื่องเล่นแผ่นเสียง Lo-Fi',
+    price: 450,
+    descThai: 'เฟอร์นิเจอร์สุดคลาสสิก เพิ่มบรรยากาศห้องนักสืบ',
+  },
+  {
+    id: 'globe',
+    icon: 'public',
+    nameThai: 'ลูกโลกจำลองคดีข้ามชาติ',
+    price: 550,
+    descThai: 'ลูกโลกหมุนได้ประดับโต๊ะ สำหรับวางแผนคดีระดับโลก',
+  },
+];
+
+export const DESK_ITEM_MAP: Record<DeskItemId, DeskStationItem> = {
+  potted_plant: DESK_STATION_ITEMS[0],
+  typewriter: DESK_STATION_ITEMS[1],
+  gramophone: DESK_STATION_ITEMS[2],
+  globe: DESK_STATION_ITEMS[3],
+};
 
 export const OFFICE_UPGRADES: OfficeUpgrade[] = [
   {

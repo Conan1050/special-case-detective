@@ -1,10 +1,12 @@
 import React from 'react';
-import type { PixelAvatarId } from '../types/game';
+import { OUTFIT_MAP } from '../data/officeUpgrades';
+import type { DetectiveOutfitId, PixelAvatarId } from '../types/game';
 
 interface PixelAvatarProps {
   avatarId: PixelAvatarId;
   size?: number;
   className?: string;
+  outfitId?: DetectiveOutfitId;
 }
 
 interface Palette {
@@ -101,8 +103,11 @@ const AVATAR_PALETTES: Record<PixelAvatarId, Palette> = {
 export const PixelCharacterSprite: React.FC<{
   avatarId: PixelAvatarId;
   shocked?: boolean;
-}> = ({ avatarId, shocked = false }) => {
-  const p = AVATAR_PALETTES[avatarId];
+  outfitId?: DetectiveOutfitId;
+}> = ({ avatarId, shocked = false, outfitId }) => {
+  const base = AVATAR_PALETTES[avatarId];
+  const custom = avatarId === 'detective' && outfitId ? OUTFIT_MAP[outfitId] : null;
+  const p = custom ? { ...base, hat: custom.hat, outfit: custom.outfit, accent: custom.accent } : base;
 
   return (
     <g>
@@ -161,6 +166,7 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
   avatarId,
   size = 96,
   className = '',
+  outfitId,
 }) => {
   const p = AVATAR_PALETTES[avatarId];
 
@@ -177,7 +183,7 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
       <rect width="16" height="16" fill={p.bg} />
       <rect x="0" y="0" width="16" height="1" fill="#00000033" />
       <rect x="0" y="15" width="16" height="1" fill="#00000055" />
-      <PixelCharacterSprite avatarId={avatarId} />
+      <PixelCharacterSprite avatarId={avatarId} outfitId={outfitId} />
     </svg>
   );
 };

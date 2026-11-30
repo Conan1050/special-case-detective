@@ -7,6 +7,7 @@ import { PixelIcon } from './PixelIcon';
 interface SkillProfilePanelProps {
   totalXp: number;
   skillXp: SkillXpMap;
+  onOpenTutoring: () => void;
   onClose: () => void;
 }
 
@@ -21,6 +22,7 @@ const SKILL_KEYS: EnglishSkillFocus[] = [
 export const SkillProfilePanel: React.FC<SkillProfilePanelProps> = ({
   totalXp,
   skillXp,
+  onOpenTutoring,
   onClose,
 }) => {
   const { current, next } = getRankInfo(totalXp);
@@ -34,9 +36,14 @@ export const SkillProfilePanel: React.FC<SkillProfilePanelProps> = ({
         <h3>
           <PixelIcon name="analytics" size={20} /> แฟ้มประวัตินักสืบ & ทักษะภาษาอังกฤษ 5 สาย
         </h3>
-        <button type="button" className="pixel-btn pixel-btn-sm pixel-btn-slate" onClick={onClose}>
-          ปิด
-        </button>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button type="button" className="pixel-btn pixel-btn-sm pixel-btn-amber" onClick={onOpenTutoring}>
+            <PixelIcon name="school" size={16} /> ติวพิเศษจุดอ่อน
+          </button>
+          <button type="button" className="pixel-btn pixel-btn-sm pixel-btn-slate" onClick={onClose}>
+            ปิด
+          </button>
+        </div>
       </div>
 
       {/* Rank Progress */}

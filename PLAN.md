@@ -29,18 +29,31 @@
   - `src/components/InvestigationView.tsx`, `src/index.css`: เพิ่มป้าย `✓ ถูกต้อง!` / `✗ ยังไม่ถูก` + แอนิเมชัน `optionPop` / `optionShake` และขยายเวลา auto-advance ข้อสุดท้ายเป็น 3.5s พร้อมปุ่มกดไปหน้าชี้ตัวทันที
   - `src/App.tsx`, `src/index.css`: ปุ่ม `? วิธีเล่น` เปิด Modal คู่มือการเล่น 4 ขั้นตอน (และกดเปิดแถบโค้ชชี้จุดต่อได้)
   - *(ยกเลิกป้าย CEFR ตามความเห็นผู้ใช้ — คงระบบดาว ★–★★★★★ ไว้ตามเดิม)*
+- **อัปเกรด Batch A (จากฟีดแบ็กหลังไมค์ 30/11):**
+  - `src/components/ChiefCoachBar.tsx`, `src/App.tsx`, `src/index.css`: เพิ่มปุ่มหลัก `"ถัดไป →"` สีทองเด่นชัด และลดความเด่น `"ข้ามการสอน"` เป็นลิงก์รองสีจาง
+  - `src/components/InvestigationView.tsx`, `src/index.css`: จัดหน้าต่าง `.feedback-correct` ใหม่ (`.thai-explain-card` + ชิปศัพท์โทนสบายตา) ไม่ลายตา
+  - `src/utils/audio.ts`, `src/App.tsx`: อัปเกรด SFX ตอบถูก/ผิดให้ชัดขึ้น และเพิ่มเพลง BGM สไตล์ Lo-Fi/Noir Detective เบาๆ ผ่าน Web Audio API พร้อมปุ่ม `BGM ON/OFF`
+- **อัปเกรด Batch B (ยังไม่ push ตามคำสั่งผู้ใช้):**
+  - `src/components/CaseWarningCutscene.tsx`, `src/components/InvestigationView.tsx`: ฉากพิเศษ `"3 STRIKES!"` ผู้กำกับตบโต๊ะเตือนเมื่อตอบผิดครบ 3 ครั้งใน 1 คดี
+  - `src/components/SkillTutoringModal.tsx`, `src/data/tutoringDrills.ts`, `src/components/SkillProfilePanel.tsx`: ระบบติวพิเศษจุดอ่อน (Weakness Tutor) แนะนำสายที่ Skill EXP ต่ำสุด + สูตรลัด + แบบฝึกหัดรับ +15 EXP/ข้อ
+  - `src/components/OfficeShopPanel.tsx`, `src/components/PixelSceneBanner.tsx`, `src/components/PixelAvatar.tsx`, `src/data/officeUpgrades.ts`, `src/types/game.ts`: ร้านแต่งโต๊ะ Station 3 จุด (ซ้าย/กลาง/ขวา) แบบวางเฟอร์นิเจอร์จริง + ตู้เสื้อผ้าซื้อ/เปลี่ยนชุดนักสืบ 4 ชุด
 - **Build & QA ล่าสุด:**
-  - `npm.cmd run build` ผ่าน (49 modules, 0 errors)
+  - `npm.cmd run build` ผ่าน (52 modules, 0 errors)
   - Headless QA Audit (Vite SSR + Node): 8 คดี, 24 โจทย์, 5 ของแต่ง, Daily Board (Day 1–15), และ Cutscene 8 คดี **ผ่าน 0 P0 bugs**; พบ P1 Dictionary coverage `82.4%` (ขาดคำพื้นฐานเช่น `hq`, `pm`, `play`, `yes`, `voicemail`, `app`)
   - วิเคราะห์ฟีดแบ็ก Google Sheet 10 รายการแล้ว (เฉลี่ย 4.5/5.0)
 
-## 3. Next Steps
-1. **[กำลังรอผู้ใช้เปิด Chrome Remote Debugging]** ส่งเอเจนต์ QA ชาวไทย (`browser`) ทดสอบเกมที่ `http://localhost:5174/` แล้ว แต่ติด `DevToolsActivePort` ยังไม่เปิดใน Chrome (`chrome://inspect/#remote-debugging`)
-2. **P1 — UX & Feedback (จากผลวิเคราะห์ Google Sheet 29/11):**
-   - ปรับ Answer Feedback (ตอบถูก/ผิด) ใน `src/components/InvestigationView.tsx` และ `src/index.css` ให้ชัดเจนขึ้น (ป้าย `✓/✗`, แอนิเมชัน, จังหวะ auto-advance)
-   - เพิ่มปุ่ม `? วิธีเล่น` (How to Play Modal) ให้เปิดอ่านสรุปกติกาได้ตลอดเวลา
-   - เพิ่มการแจ้งเตือน/fallback ใน `src/utils/audio.ts` เมื่ออุปกรณ์ไม่รองรับ `speechSynthesis`
-2. **P2 — Content รอบถัดไป:** เพิ่มคดีฆาตกรรม / ศัพท์ชีวิตประจำวัน / เสียงพูดสอบปากคำเพิ่มเติม
+## 3. Next Steps (จัดลำดับจากฟีดแบ็กหลังไมค์ 30/11 + Google Sheet)
+- **Batch A — Quick Wins (UX, UI, Audio แก้เร็วเห็นผลทันที):**
+  1. **ปุ่ม Skip vs ถัดไป (`ChiefCoachBar.tsx`):** ลดความเด่นปุ่ม "ข้าม/Skip" ให้เป็นปุ่มรองตัวเล็กสีจาง และทำให้ปุ่ม "ถัดไป/เข้าใจแล้ว" เด่นชัดแทน (แก้ปัญหาคนกดข้ามวิธีเล่นโดยไม่ตั้งใจ)
+  2. **กล่องอธิบายเฉลยลายตา (`InvestigationView.tsx`, `index.css`):** จัด layout กล่อง `.feedback-correct` ให้อ่านง่าย สบายตา แบ่งสัดส่วนชัดเจน (เบาะแส → คำอธิบาย → ศัพท์)
+  3. **SFX ตอบถูก/ผิด + เพลง BGM เบาๆ (`audio.ts`):** ปรับ SFX ถูก/ผิดให้ชัดขึ้น และเพิ่ม Web Audio API Lo-Fi/Noir Detective BGM เบาๆ (พร้อมปุ่มเปิด-ปิด)
+- **Batch B — Gameplay & Progression Features:**
+  4. **ฉากพิเศษเมื่อตอบผิดครบ 3 ครั้งใน 1 คดี:** ฉากผู้กำกับเตือน/ความกดดันเพิ่มเมื่อพลาด 3 ครั้ง
+  5. **ระบบติวพิเศษตามจุดอ่อน Skill EXP:** โหมดฝึกซ้อมเฉพาะสายที่ Skill EXP ต่ำสุด (POS / Grammar / Vocab / Listening / Reading)
+  6. **แต่งโต๊ะ/Station นักสืบ & ซื้อชุดนักสืบ:** ขยาย `PixelSceneBanner` และ `PixelAvatar` ให้ของตกแต่ง/เฟอร์นิเจอร์และชุดที่ซื้อจากร้านมาวาง/สวมใส่จริงบนโต๊ะและตัวละคร
+- **Batch C — High-Difficulty Content & Dictionary:**
+  7. **คดีฆาตกรรมโหดๆ ระดับ C1–C2:** เพิ่มคดี `murder` ความยากสูงสำหรับผู้เล่นสายแข็ง
+  8. เติมคำพื้นฐานที่ขาดใน `wordDictionary.ts` (`hq`, `pm`, `play`, `yes`, `voicemail`, `app`) + แจ้งเตือน fallback เมื่อ `speechSynthesis` ใช้ไม่ได้
 
 ## 4. Constraints / Notes
 - **อัปเดต `PLAN.md` ทุกครั้ง:** หลังจบงานหรือเปลี่ยนสถานะสำคัญ ให้บันทึกความคืบหน้าลงใน `PLAN.md` เสมอเพื่อประหยัดโทเค่น

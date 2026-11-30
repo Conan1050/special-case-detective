@@ -4,6 +4,7 @@ import { PixelIcon } from './PixelIcon';
 
 interface ChiefCoachBarProps {
   step: number;
+  onNext: () => void;
   onSkip: () => void;
   onFinish: () => void;
 }
@@ -39,7 +40,7 @@ const STEP_MESSAGES: Record<number, { title: string; desc: string }> = {
   },
 };
 
-export const ChiefCoachBar: React.FC<ChiefCoachBarProps> = ({ step, onSkip, onFinish }) => {
+export const ChiefCoachBar: React.FC<ChiefCoachBarProps> = ({ step, onNext, onSkip, onFinish }) => {
   const info = STEP_MESSAGES[step];
   if (!info) return null;
   const isLast = step === 6;
@@ -62,9 +63,14 @@ export const ChiefCoachBar: React.FC<ChiefCoachBarProps> = ({ step, onSkip, onFi
               <PixelIcon name="check_circle" size={15} /> เข้าใจแล้ว เริ่มลุย!
             </button>
           ) : (
-            <button type="button" className="pixel-btn pixel-btn-sm pixel-btn-slate" onClick={onSkip}>
-              <PixelIcon name="skip_next" size={15} /> Skip
-            </button>
+            <>
+              <button type="button" className="pixel-btn pixel-btn-sm pixel-btn-amber" onClick={onNext}>
+                ถัดไป <PixelIcon name="arrow_forward" size={15} />
+              </button>
+              <button type="button" className="coach-skip-link" onClick={onSkip}>
+                ข้ามการสอน
+              </button>
+            </>
           )}
         </div>
       </div>
