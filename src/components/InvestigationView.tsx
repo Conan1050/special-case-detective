@@ -11,7 +11,12 @@ import type {
 import { playPixelSfx, speakEvidenceAudio, stopEvidenceAudio } from '../utils/audio';
 import { CaseArrestCutscene } from './CaseArrestCutscene';
 import { CaseWarningCutscene } from './CaseWarningCutscene';
+import { ChapterBridgeCutscene } from './ChapterBridgeCutscene';
+import { CrimeSceneSearch } from './CrimeSceneSearch';
 import { InteractiveEnglishText } from './InteractiveEnglishText';
+import { NongTuiBurpCutscene } from './NongTuiBurpCutscene';
+import { NongTuiJoinCutscene } from './NongTuiJoinCutscene';
+import { NongTuiSpitCutscene } from './NongTuiSpitCutscene';
 import { LiveSubtitleBox } from './LiveSubtitleBox';
 import { PixelAvatar } from './PixelAvatar';
 import { PixelIcon } from './PixelIcon';
@@ -22,6 +27,7 @@ interface InvestigationViewProps {
   ownedUpgrades: OfficeUpgradeId[];
   coffeeShieldAvailable: boolean;
   catHintAvailable: boolean;
+  hasNongTuiMascot?: boolean;
   onUseCoffeeShield: () => void;
   onUseCatHint: () => void;
   onBackToBoard: () => void;
@@ -62,6 +68,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
   ownedUpgrades,
   coffeeShieldAvailable,
   catHintAvailable,
+  hasNongTuiMascot = false,
   onUseCoffeeShield,
   onUseCatHint,
   onBackToBoard,
@@ -103,6 +110,19 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
   const [wrongAttemptsCount, setWrongAttemptsCount] = useState(0);
   const [showThreeMistakeWarning, setShowThreeMistakeWarning] = useState(false);
   const [warningShown, setWarningShown] = useState(false);
+  const [eventChapter, setEventChapter] = useState<1 | 2 | 3>(1);
+  const [unlockedChapter, setUnlockedChapter] = useState<1 | 2 | 3>(1);
+  const [inspectedHotspots, setInspectedHotspots] = useState<string[]>([]);
+  const [solvedMinigames, setSolvedMinigames] = useState<Record<1 | 2 | 3, boolean>>({
+    1: false,
+    2: false,
+    3: false,
+  });
+  const [showNongTuiSpit, setShowNongTuiSpit] = useState(false);
+  const [showNongTuiBurp, setShowNongTuiBurp] = useState(false);
+  const [showNongTuiJoin, setShowNongTuiJoin] = useState(false);
+  const [bridgeFromChapter, setBridgeFromChapter] = useState<1 | 2 | null>(null);
+  const [wrongAccusedIds, setWrongAccusedIds] = useState<string[]>([]);
   const autoAdvanceTimerRef = useRef<number | null>(null);
 
   const clearAutoAdvance = () => {
@@ -122,8 +142,34 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
   const cat = CATEGORY_META[activeCase.category];
   const allCluesFound = solvedChallengeIds.length === activeCase.challenges.length;
   const hasBookshelf = ownedUpgrades.includes('bookshelf');
+  const visibleSuspects = activeCase.isEventCase
+    ? eventChapter === 1
+      ? activeCase.suspects.filter((s) => ['s-shiroko', 's-rita', 's-frame'].includes(s.id))
+      : eventChapter === 2
+      ? activeCase.suspects.filter((s) => ['s-conan', 's-ton', 's-nongtui'].includes(s.id))
+      : activeCase.suspects
+    : activeCase.suspects;
+
+  const ch1HotspotsDone =
+    !activeCase.isEventCase ||
+    (activeCase.crimeSceneHotspots ?? [])
+      .filter((h) => h.chapter === 1)
+      .every((h) => inspectedHotspots.includes(h.id));
+  const ch2HotspotsDone =
+    !activeCase.isEventCase ||
+    (activeCase.crimeSceneHotspots ?? [])
+      .filter((h) => h.chapter === 2)
+      .every((h) => inspectedHotspots.includes(h.id));
+  const ch1SuspectsDone = ['shi-q1', 'rita-q1', 'frame-q1'].every((id) => askedOptionIds.includes(id));
+  const ch2SuspectsDone = ['conan-q1', 'ton-q1', 'tui-q1'].every((id) => askedOptionIds.includes(id));
+  const ch1ChallengesDone = ['evt1-c1', 'evt1-c2'].every((id) => solvedChallengeIds.includes(id));
+  const ch2ChallengesDone = ['evt1-c3', 'evt1-c4'].every((id) => solvedChallengeIds.includes(id));
+  const ch1Complete = ch1HotspotsDone && solvedMinigames[1] && ch1SuspectsDone && ch1ChallengesDone;
+  const ch2Complete = ch2HotspotsDone && solvedMinigames[2] && ch2SuspectsDone && ch2ChallengesDone;
+  const verdictLockedByChapter = Boolean(activeCase.isEventCase && unlockedChapter < 3);
+
   const selectedSuspect =
-    activeCase.suspects.find((s) => s.id === selectedSuspectId) ?? activeCase.suspects[0];
+    visibleSuspects.find((s) => s.id === selectedSuspectId) ?? visibleSuspects[0];
   const collectedChallenges = activeCase.challenges.filter((c) =>
     collectedChallengeIds.includes(c.id)
   );
@@ -159,7 +205,8 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
         setActiveWordIndex(-1);
       },
       selectedSuspect?.gender ?? 'neutral',
-      (idx) => setActiveWordIndex(idx)
+      (idx) => setActiveWordIndex(idx),
+      selectedSuspect?.id
     );
     if (!ok) {
       setSpeakingId(null);
@@ -210,6 +257,20 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
       newlyUnlockedHqTitle,
     });
 
+    if (suspectId === 's-nongtui') {
+      if (opt.id === 'tui-q2') {
+        setShowNongTuiBurp(true);
+      } else {
+        setShowNongTuiSpit(true);
+      }
+      return;
+    }
+
+    // In multi-chapter Event Cases, never yank the player away with auto-jump timers
+    if (activeCase.isEventCase) {
+      return;
+    }
+
     // Auto-advance pipeline:
     // 1) Finish all questions for current suspect before moving on
     // 2) Move to next unasked suspect (never skip anyone even if HQ already auto-collected)
@@ -221,10 +282,11 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
       return;
     }
 
-    const ordered = [
-      ...activeCase.suspects.slice(curIdx + 1),
-      ...activeCase.suspects.slice(0, curIdx),
-    ];
+    const visIdx = visibleSuspects.findIndex((s) => s.id === suspectId);
+    const ordered =
+      visIdx >= 0
+        ? [...visibleSuspects.slice(visIdx + 1), ...visibleSuspects.slice(0, visIdx)]
+        : visibleSuspects;
     const nextSuspect = ordered.find((s) =>
       (s.interrogationOptions ?? []).some((o) => !nextAskedIds.includes(o.id))
     );
@@ -342,6 +404,17 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
         if (nextWrong >= 3 && !warningShown) {
           setWarningShown(true);
           setShowThreeMistakeWarning(true);
+          if (hasNongTuiMascot) {
+            const wrongIndices = [0, 1, 2, 3].filter(
+              (i) => i !== ch.correctIndex && !(eliminatedMap[ch.id] ?? []).includes(i)
+            );
+            if (wrongIndices.length > 0) {
+              setEliminatedMap((prev) => ({
+                ...prev,
+                [ch.id]: [...(prev[ch.id] ?? []), wrongIndices[0]],
+              }));
+            }
+          }
         }
       }
     }
@@ -349,6 +422,24 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
 
   const handleAccuse = (suspectId: string) => {
     setAccusedSuspectId(suspectId);
+    if (activeCase.forcedTwistEnding) {
+      if (wrongAccusedIds.includes(suspectId)) return;
+      const nextWrongAccused = [...wrongAccusedIds, suspectId];
+      setWrongAccusedIds(nextWrongAccused);
+      if (nextWrongAccused.length < 3) {
+        playPixelSfx('wrong', soundEnabled);
+        setVerdictResult('lost');
+        return;
+      }
+      // 3rd wrong accusation -> Trigger the hilarious Poop & Flash Drive Twist Cutscene!
+      playPixelSfx('case_win', soundEnabled);
+      setVerdictResult('won');
+      setShowArrestCutscene(true);
+      const allVocab = activeCase.challenges.flatMap((c) => c.vocabNotes);
+      onCaseSolved(activeCase, allVocab, earnedSkillXp);
+      return;
+    }
+
     if (suspectId === activeCase.culpritId) {
       playPixelSfx('case_win', soundEnabled);
       setVerdictResult('won');
@@ -361,12 +452,57 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
     }
   };
 
+  if (bridgeFromChapter !== null) {
+    const targetCh = (bridgeFromChapter + 1) as 2 | 3;
+    return (
+      <ChapterBridgeCutscene
+        fromChapter={bridgeFromChapter}
+        soundEnabled={soundEnabled}
+        onFinish={() => {
+          setBridgeFromChapter(null);
+          setUnlockedChapter(targetCh);
+          setEventChapter(targetCh);
+          if (targetCh === 2) setSelectedSuspectId('s-conan');
+          setActiveTab('interrogate');
+        }}
+      />
+    );
+  }
+
+  if (showNongTuiSpit) {
+    return (
+      <NongTuiSpitCutscene
+        soundEnabled={soundEnabled}
+        onFinish={() => setShowNongTuiSpit(false)}
+      />
+    );
+  }
+
+  if (showNongTuiBurp) {
+    return (
+      <NongTuiBurpCutscene
+        soundEnabled={soundEnabled}
+        onFinish={() => setShowNongTuiBurp(false)}
+      />
+    );
+  }
+
   if (showThreeMistakeWarning) {
     return (
       <CaseWarningCutscene
         caseItem={activeCase}
         soundEnabled={soundEnabled}
+        hasNongTuiMascot={hasNongTuiMascot}
         onContinue={() => setShowThreeMistakeWarning(false)}
+      />
+    );
+  }
+
+  if (showNongTuiJoin) {
+    return (
+      <NongTuiJoinCutscene
+        soundEnabled={soundEnabled}
+        onFinish={() => setShowNongTuiJoin(false)}
       />
     );
   }
@@ -379,7 +515,12 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
         caseItem={activeCase}
         culprit={culprit}
         soundEnabled={soundEnabled}
-        onFinish={() => setShowArrestCutscene(false)}
+        onFinish={() => {
+          setShowArrestCutscene(false);
+          if (activeCase.id === 'event-case-01') {
+            setShowNongTuiJoin(true);
+          }
+        }}
       />
     );
   }
@@ -482,31 +623,167 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
         </button>
         <button
           type="button"
+          disabled={verdictLockedByChapter}
           className={`phase-tab-btn ${activeTab === 'verdict' ? 'phase-tab-active' : ''} ${
             tutorialStep === 5 ? 'tutorial-spotlight' : ''
           }`}
           onClick={() => {
+            if (verdictLockedByChapter) return;
             clearAutoAdvance();
             setActiveTab('verdict');
             if (tutorialStep === 5) onSetTutorialStep?.(6);
           }}
         >
-          <PixelIcon name="gavel" size={16} /> 3. สรุปสำนวน &amp; ชี้ตัวคนร้าย
+          <PixelIcon name={verdictLockedByChapter ? 'lock' : 'gavel'} size={16} />{' '}
+          {verdictLockedByChapter ? '3. ชี้ตัวคนร้าย (ปลดล็อกใน Ch.3)' : '3. สรุปสำนวน & ชี้ตัวคนร้าย'}
         </button>
       </nav>
+
+      {/* Event Case 3-Chapter Switcher + Guided Checklist */}
+      {activeCase.isEventCase && (
+        <div className="pixel-panel" style={{ marginBottom: 12 }}>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 8 }}>
+            <strong style={{ color: '#fde047', marginRight: 6 }}>
+              <PixelIcon name="auto_stories" size={16} /> EVENT CHAPTERS:
+            </strong>
+            {([1, 2, 3] as const).map((chNum) => {
+              const locked = chNum > unlockedChapter;
+              return (
+                <button
+                  key={chNum}
+                  type="button"
+                  disabled={locked}
+                  className={`pixel-btn pixel-btn-sm ${
+                    locked ? 'pixel-btn-slate' : eventChapter === chNum ? 'pixel-btn-amber' : 'pixel-btn-primary'
+                  }`}
+                  onClick={() => {
+                    playPixelSfx('click', soundEnabled);
+                    setEventChapter(chNum);
+                    setActiveTab('interrogate');
+                    if (chNum === 2) setSelectedSuspectId('s-conan');
+                    if (chNum === 1) setSelectedSuspectId('s-shiroko');
+                  }}
+                >
+                  {locked ? `🔒 Chapter ${chNum}` : `Chapter ${chNum} (Day ${chNum})`}
+                </button>
+              );
+            })}
+            {eventChapter === 1 && ch1Complete && unlockedChapter < 2 && (
+              <button
+                type="button"
+                className="pixel-btn pixel-btn-sm pixel-btn-green tutorial-spotlight"
+                onClick={() => setBridgeFromChapter(1)}
+              >
+                จบบทที่ 1 → ไป Chapter 2!
+              </button>
+            )}
+            {eventChapter === 2 && ch2Complete && unlockedChapter < 3 && (
+              <button
+                type="button"
+                className="pixel-btn pixel-btn-sm pixel-btn-green tutorial-spotlight"
+                onClick={() => setBridgeFromChapter(2)}
+              >
+                จบบทที่ 2 → ไป Chapter 3!
+              </button>
+            )}
+          </div>
+          <div className="event-checklist-grid" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 4 }}>
+            {eventChapter === 1 && (
+              <>
+                <span className={`cat-badge ${ch1HotspotsDone ? 'chk-done' : 'chk-todo'}`} style={{ backgroundColor: ch1HotspotsDone ? '#064e3b' : '#78350f', color: ch1HotspotsDone ? '#6ee7b7' : '#fef08a', borderColor: ch1HotspotsDone ? '#10b981' : '#f59e0b' }}>
+                  {ch1HotspotsDone ? '✓' : '1.'} สำรวจห้อง VIP
+                </span>
+                <span className={`cat-badge ${solvedMinigames[1] ? 'chk-done' : 'chk-todo'}`} style={{ backgroundColor: solvedMinigames[1] ? '#064e3b' : '#78350f', color: solvedMinigames[1] ? '#6ee7b7' : '#fef08a', borderColor: solvedMinigames[1] ? '#10b981' : '#f59e0b' }}>
+                  {solvedMinigames[1] ? '✓' : '2.'} จูน CCTV
+                </span>
+                <span className={`cat-badge ${ch1SuspectsDone ? 'chk-done' : 'chk-todo'}`} style={{ backgroundColor: ch1SuspectsDone ? '#064e3b' : '#78350f', color: ch1SuspectsDone ? '#6ee7b7' : '#fef08a', borderColor: ch1SuspectsDone ? '#10b981' : '#f59e0b' }}>
+                  {ch1SuspectsDone ? '✓' : '3.'} สอบปากคำ Ch.1 (3 คน)
+                </span>
+                <span className={`cat-badge ${ch1ChallengesDone ? 'chk-done' : 'chk-todo'}`} style={{ backgroundColor: ch1ChallengesDone ? '#064e3b' : '#78350f', color: ch1ChallengesDone ? '#6ee7b7' : '#fef08a', borderColor: ch1ChallengesDone ? '#10b981' : '#f59e0b' }}>
+                  {ch1ChallengesDone ? '✓' : '4.'} ไขหลักฐาน Ch.1 (แท็บ 2)
+                </span>
+              </>
+            )}
+            {eventChapter === 2 && (
+              <>
+                <span className="cat-badge" style={{ backgroundColor: ch2HotspotsDone ? '#064e3b' : '#78350f', color: ch2HotspotsDone ? '#6ee7b7' : '#fef08a', borderColor: ch2HotspotsDone ? '#10b981' : '#f59e0b' }}>
+                  {ch2HotspotsDone ? '✓' : '1.'} สำรวจมุมน้องตุ้ย
+                </span>
+                <span className="cat-badge" style={{ backgroundColor: solvedMinigames[2] ? '#064e3b' : '#78350f', color: solvedMinigames[2] ? '#6ee7b7' : '#fef08a', borderColor: solvedMinigames[2] ? '#10b981' : '#f59e0b' }}>
+                  {solvedMinigames[2] ? '✓' : '2.'} สแกน USB โคนัน
+                </span>
+                <span className="cat-badge" style={{ backgroundColor: ch2SuspectsDone ? '#064e3b' : '#78350f', color: ch2SuspectsDone ? '#6ee7b7' : '#fef08a', borderColor: ch2SuspectsDone ? '#10b981' : '#f59e0b' }}>
+                  {ch2SuspectsDone ? '✓' : '3.'} สอบปากคำ Ch.2 (3 คน)
+                </span>
+                <span className="cat-badge" style={{ backgroundColor: ch2ChallengesDone ? '#064e3b' : '#78350f', color: ch2ChallengesDone ? '#6ee7b7' : '#fef08a', borderColor: ch2ChallengesDone ? '#10b981' : '#f59e0b' }}>
+                  {ch2ChallengesDone ? '✓' : '4.'} ไขหลักฐาน Ch.2 (แท็บ 2)
+                </span>
+              </>
+            )}
+            {eventChapter === 3 && (
+              <>
+                <span className="cat-badge" style={{ backgroundColor: solvedMinigames[3] ? '#064e3b' : '#78350f', color: solvedMinigames[3] ? '#6ee7b7' : '#fef08a', borderColor: solvedMinigames[3] ? '#10b981' : '#f59e0b' }}>
+                  {solvedMinigames[3] ? '✓' : '1.'} เรียงไทม์ไลน์ Ch.3
+                </span>
+                <span className="cat-badge" style={{ backgroundColor: allCluesFound ? '#064e3b' : '#78350f', color: allCluesFound ? '#6ee7b7' : '#fef08a', borderColor: allCluesFound ? '#10b981' : '#f59e0b' }}>
+                  {allCluesFound ? '✓' : '2.'} ไขหลักฐานสุดท้าย (แท็บ 2)
+                </span>
+                <span className="cat-badge" style={{ backgroundColor: '#7f1d1d', color: '#fef08a', borderColor: '#ef4444' }}>
+                  3. ไปแท็บ 3 ชี้ตัวคนร้าย!
+                </span>
+              </>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* PHASE 1: Interrogation Room & HQ Request Desk */}
       {activeTab === 'interrogate' && (
         <section className="pixel-panel">
+          {activeCase.isEventCase && activeCase.crimeSceneHotspots && (
+            <CrimeSceneSearch
+              hotspots={activeCase.crimeSceneHotspots}
+              inspectedIds={inspectedHotspots}
+              chapter={eventChapter}
+              minigameSolved={solvedMinigames[eventChapter]}
+              soundEnabled={soundEnabled}
+              onInspectHotspot={(spot) => {
+                setInspectedHotspots((p) => (p.includes(spot.id) ? p : [...p, spot.id]));
+                if (spot.unlocksChallengeId) {
+                  setCollectedChallengeIds((p) =>
+                    p.includes(spot.unlocksChallengeId!) ? p : [...p, spot.unlocksChallengeId!]
+                  );
+                }
+              }}
+              onSolveMinigame={(ch) => setSolvedMinigames((p) => ({ ...p, [ch]: true }))}
+            />
+          )}
           <h3 className="section-heading">
             <PixelIcon name="record_voice_over" size={18} /> ห้องสอบปากคำผู้ต้องสงสัย (คลิกเลือกผู้ต้องสงสัยเพื่อซักถามและเก็บหลักฐาน)
           </h3>
           <div className="suspects-grid">
-            {activeCase.suspects.map((s) => {
+            {visibleSuspects.map((s) => {
               const opts = s.interrogationOptions ?? [];
               const askedCount = opts.filter((o) => askedOptionIds.includes(o.id)).length;
               const hasUnasked = askedCount < opts.length;
               const isSelected = selectedSuspect?.id === s.id;
+              const isSpeakingThis = Boolean(
+                activeDialogue &&
+                  activeDialogue.suspectId === s.id &&
+                  speakingId === `dlg-${activeDialogue.option.id}`
+              );
+              const bubbleLabel = isSpeakingThis
+                ? s.id === 's-nongtui'
+                  ? 'PTUI!'
+                  : '♪'
+                : hasUnasked
+                ? '?'
+                : '✓';
+              const bubbleClass = isSpeakingThis
+                ? 'expression-bubble expression-bubble-talk'
+                : hasUnasked
+                ? 'expression-bubble expression-bubble-ask'
+                : 'expression-bubble expression-bubble-done';
 
               return (
                 <button
@@ -526,7 +803,10 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                     if (tutorialStep === 1) onSetTutorialStep?.(2);
                   }}
                 >
-                  <PixelAvatar avatarId={s.avatarId} size={96} />
+                  <div className={`suspect-avatar-stage ${isSpeakingThis ? 'suspect-speaking' : 'suspect-idle'}`}>
+                    <PixelAvatar avatarId={s.avatarId} size={96} />
+                    <span className={bubbleClass}>{bubbleLabel}</span>
+                  </div>
                   <div className="suspect-info">
                     <div className="suspect-name">{s.name}</div>
                     <div className="suspect-role">{s.role}</div>
@@ -1009,6 +1289,36 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
             })
           )}
 
+          {activeCase.isEventCase && eventChapter === 1 && ch1Complete && unlockedChapter < 2 && (
+            <div className="pixel-panel" style={{ textAlign: 'center', borderColor: '#10b981', background: '#064e3b' }}>
+              <p style={{ margin: '0 0 8px', color: '#fef08a', fontWeight: 700 }}>
+                ✓ ภารกิจ Chapter 1 ครบสมบูรณ์แล้ว!
+              </p>
+              <button
+                type="button"
+                className="pixel-btn pixel-btn-amber tutorial-spotlight"
+                onClick={() => setBridgeFromChapter(1)}
+              >
+                จบบทที่ 1 → ไป Chapter 2 ทันที!
+              </button>
+            </div>
+          )}
+
+          {activeCase.isEventCase && eventChapter === 2 && ch2Complete && unlockedChapter < 3 && (
+            <div className="pixel-panel" style={{ textAlign: 'center', borderColor: '#10b981', background: '#064e3b' }}>
+              <p style={{ margin: '0 0 8px', color: '#fef08a', fontWeight: 700 }}>
+                ✓ ภารกิจ Chapter 2 ครบสมบูรณ์แล้ว!
+              </p>
+              <button
+                type="button"
+                className="pixel-btn pixel-btn-amber tutorial-spotlight"
+                onClick={() => setBridgeFromChapter(2)}
+              >
+                จบบทที่ 2 → ไป Chapter 3 ทันที!
+              </button>
+            </div>
+          )}
+
           {collectedChallenges.length > 0 &&
             collectedChallenges.length < activeCase.challenges.length && (
               <div className="pixel-panel" style={{ textAlign: 'center' }}>
@@ -1096,35 +1406,52 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
           </div>
 
           <div className="accuse-buttons-row">
-            {activeCase.suspects.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                disabled={verdictResult === 'won'}
-                className={`pixel-btn accuse-btn ${
-                  accusedSuspectId === s.id && verdictResult === 'won'
-                    ? 'pixel-btn-green'
-                    : accusedSuspectId === s.id && verdictResult === 'lost'
-                    ? 'pixel-btn-red'
-                    : 'pixel-btn-primary'
-                }`}
-                onClick={() => handleAccuse(s.id)}
-              >
-                <PixelIcon name="person_search" size={16} /> ชี้ตัว: {s.name}
-              </button>
-            ))}
+            {activeCase.suspects
+              .filter((s) => !(activeCase.forcedTwistEnding && s.id === 's-nongtui'))
+              .map((s) => {
+                const isAlreadyEliminated = wrongAccusedIds.includes(s.id);
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    disabled={verdictResult === 'won' || isAlreadyEliminated}
+                    className={`pixel-btn accuse-btn ${
+                      accusedSuspectId === s.id && verdictResult === 'won'
+                        ? 'pixel-btn-green'
+                        : isAlreadyEliminated || (accusedSuspectId === s.id && verdictResult === 'lost')
+                        ? 'pixel-btn-red'
+                        : 'pixel-btn-primary'
+                    }`}
+                    onClick={() => handleAccuse(s.id)}
+                  >
+                    <PixelIcon name={isAlreadyEliminated ? 'check_circle' : 'person_search'} size={16} />{' '}
+                    {isAlreadyEliminated
+                      ? `✓ ${s.name} (เคลียร์อัลลิไบแล้ว)`
+                      : activeCase.forcedTwistEnding
+                      ? `ตรวจสอบอัลลิไบ: ${s.name}`
+                      : `ชี้ตัว: ${s.name}`}
+                  </button>
+                );
+              })}
           </div>
 
           {verdictResult === 'lost' && (
             <div className="feedback-banner feedback-wrong">
-              <PixelIcon name="report" size={16} /> ยังไม่ใช่คนร้ายตัวจริง! ลองอ่านเบาะแสที่ปลดล็อกได้อีกครั้งแล้วเลือกใหม่ครับ
+              <PixelIcon name={activeCase.forcedTwistEnding ? 'fact_check' : 'report'} size={16} />{' '}
+              {activeCase.forcedTwistEnding
+                ? `เคลียร์พยานแล้ว! คนนี้มีอัลลิไบยืนยันความบริสุทธิ์ — ตัดผู้ต้องสงสัยที่เหลืออีก ${3 - wrongAccusedIds.length} คนเพื่อพิสูจน์ว่าไม่มีคนร้าย!`
+                : 'ยังไม่ใช่คนร้ายตัวจริง! ลองอ่านเบาะแสที่ปลดล็อกได้อีกครั้งแล้วเลือกใหม่ครับ'}
             </div>
           )}
 
           {verdictResult === 'won' && (
-            <div className="verdict-win-box">
+            <div className="verdict-win-box" style={{ animation: 'optionPop 0.3s ease-out' }}>
+              <div className="case-closed-stamp">CASE CLOSED ★</div>
               <h4>
-                <PixelIcon name="celebration" size={20} /> ปิดคดีสำเร็จ! จับกุมคนร้ายได้ถูกต้อง!
+                <PixelIcon name="celebration" size={20} />{' '}
+                {activeCase.forcedTwistEnding
+                  ? 'ปิดคดีอีเวนต์สำเร็จ! ไขความจริงแฟลชไดร์ฟพันล้านแล้ว!'
+                  : 'ปิดคดีสำเร็จ! จับกุมคนร้ายได้ถูกต้อง!'}
               </h4>
               <p>{activeCase.verdictSummaryThai}</p>
               <div className="reward-summary">

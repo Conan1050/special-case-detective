@@ -182,6 +182,142 @@ export function stopDetectiveBgm(): void {
   }
 }
 
+export function playCapybaraWhine(enabled = true): void {
+  if (!enabled) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  if (ctx.state === 'suspended') void ctx.resume();
+  const now = ctx.currentTime;
+  [0, 0.42].forEach((offset, i) => {
+    const osc = ctx.createOscillator();
+    const lfo = ctx.createOscillator();
+    const lfoGain = ctx.createGain();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    const base = i === 0 ? 340 : 390;
+    osc.frequency.setValueAtTime(base, now + offset);
+    osc.frequency.linearRampToValueAtTime(base + 85, now + offset + 0.14);
+    osc.frequency.exponentialRampToValueAtTime(240, now + offset + 0.36);
+    lfo.frequency.setValueAtTime(18, now + offset);
+    lfoGain.gain.setValueAtTime(16, now + offset);
+    lfo.connect(lfoGain);
+    lfoGain.connect(osc.frequency);
+    g.gain.setValueAtTime(0.001, now + offset);
+    g.gain.linearRampToValueAtTime(0.14, now + offset + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.38);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(now + offset);
+    lfo.start(now + offset);
+    osc.stop(now + offset + 0.39);
+    lfo.stop(now + offset + 0.39);
+  });
+}
+
+export function playCapybaraAnnoyed(enabled = true): void {
+  if (!enabled) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  if (ctx.state === 'suspended') void ctx.resume();
+  const now = ctx.currentTime;
+  [0, 0.2].forEach((offset) => {
+    const osc = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const g = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(270, now + offset);
+    osc.frequency.exponentialRampToValueAtTime(125, now + offset + 0.12);
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(950, now + offset);
+    g.gain.setValueAtTime(0.14, now + offset);
+    g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.14);
+    osc.connect(filter);
+    filter.connect(g);
+    g.connect(ctx.destination);
+    osc.start(now + offset);
+    osc.stop(now + offset + 0.15);
+  });
+  const bufSize = Math.floor(ctx.sampleRate * 0.16);
+  const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+  const noise = ctx.createBufferSource();
+  noise.buffer = buf;
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.setValueAtTime(1500, now + 0.45);
+  bp.frequency.exponentialRampToValueAtTime(400, now + 0.6);
+  const ng = ctx.createGain();
+  ng.gain.setValueAtTime(0.24, now + 0.45);
+  ng.gain.exponentialRampToValueAtTime(0.001, now + 0.61);
+  noise.connect(bp);
+  bp.connect(ng);
+  ng.connect(ctx.destination);
+  noise.start(now + 0.45);
+}
+
+/** Plays Nong Tui's real recorded spit SFX from public/sfx/nongtui-spit.mp3, pitch/length tuned for capybara. */
+export function playNongTuiSpitSfx(enabled = true): HTMLAudioElement | null {
+  if (!enabled || typeof Audio === 'undefined') return null;
+  try {
+    const audio = new Audio('/sfx/nongtui-spit.mp3') as HTMLAudioElement & {
+      preservesPitch?: boolean;
+    };
+    audio.volume = 0.88;
+    // Slightly faster & higher-pitched so it sounds crisp and cute for Nong Tui
+    audio.playbackRate = 1.18;
+    if ('preservesPitch' in audio) {
+      audio.preservesPitch = false;
+    }
+    audio.currentTime = 0.05;
+    void audio.play().catch(() => {
+      playCapybaraAnnoyed(enabled);
+    });
+    // Trim cleanly to match the 1.3s spit flight
+    window.setTimeout(() => {
+      if (!audio.paused) {
+        audio.pause();
+        audio.currentTime = 0;
+      }
+    }, 1250);
+    return audio;
+  } catch {
+    playCapybaraAnnoyed(enabled);
+    return null;
+  }
+}
+
+/** Plays Nong Tui's burp SFX from public/sfx/nongtui-burp.mp3, pitch/length tuned for a cute capybara. */
+export function playNongTuiBurpSfx(enabled = true): HTMLAudioElement | null {
+  if (!enabled || typeof Audio === 'undefined') return null;
+  try {
+    const audio = new Audio('/sfx/nongtui-burp.mp3') as HTMLAudioElement & {
+      preservesPitch?: boolean;
+    };
+    audio.volume = 0.85;
+    // Slightly faster + higher pitch (preservesPitch = false) so it fits a small chubby capybara
+    audio.playbackRate = 1.28;
+    if ('preservesPitch' in audio) {
+      audio.preservesPitch = false;
+    }
+    audio.currentTime = 0.08;
+    void audio.play().catch(() => {
+      playCapybaraAnnoyed(enabled);
+    });
+    // Trim tail cleanly after ~1.15s
+    window.setTimeout(() => {
+      if (!audio.paused) {
+        audio.pause();
+        audio.currentTime = 0;
+      }
+    }, 1150);
+    return audio;
+  } catch {
+    playCapybaraAnnoyed(enabled);
+    return null;
+  }
+}
+
 const HIGH_CLARITY_HINTS = [
   'natural',
   'online',
@@ -268,8 +404,20 @@ export function speakEvidenceAudio(
   rate = 0.95,
   onEnd?: () => void,
   gender: VoiceGender = 'neutral',
-  onWordIndex?: (wordIdx: number) => void
+  onWordIndex?: (wordIdx: number) => void,
+  suspectId?: string
 ): boolean {
+  if (suspectId === 's-nongtui') {
+    if (text.toLowerCase().includes('burp')) {
+      playNongTuiBurpSfx(true);
+      window.setTimeout(() => onEnd?.(), 900);
+    } else {
+      playCapybaraAnnoyed(true);
+      window.setTimeout(() => onEnd?.(), 650);
+    }
+    return true;
+  }
+
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
     return false;
   }
@@ -283,17 +431,73 @@ export function speakEvidenceAudio(
   const utterance = new SpeechSynthesisUtterance(text);
   const voices = synth.getVoices();
   const preferredLangs = ACCENT_LANG_MAP[accent];
-  const matchedVoice = selectBestVoice(voices, accent, gender);
+
+  let matchedVoice = selectBestVoice(voices, accent, gender);
+  let customPitch = computeNaturalPitch(matchedVoice?.name, gender);
+  let customRate = rate;
+
+  if (suspectId === 's-frame') {
+    const thVoices = voices.filter((v) => v.lang.toLowerCase().startsWith('th'));
+    const maleTh = thVoices.find((v) =>
+      ['niwat', 'pattara', 'male'].some((h) => v.name.toLowerCase().includes(h))
+    );
+    const googleTh = thVoices.find((v) => v.name.toLowerCase().includes('google'));
+    const localTh = thVoices.find((v) => !v.name.toLowerCase().includes('natural'));
+    const chosenTh = maleTh ?? googleTh ?? localTh ?? thVoices[0];
+    if (chosenTh) {
+      matchedVoice = chosenTh;
+      const isNativeMale = ['niwat', 'pattara', 'male'].some((h) =>
+        chosenTh.name.toLowerCase().includes(h)
+      );
+      customPitch = isNativeMale ? 0.95 : 0.72;
+      customRate = Math.min(1.0, rate * 0.92);
+      // Use Thai phonetic karaoke text so Thai TTS cannot switch to fluent English!
+      utterance.text =
+        'ไอ จัสท์ เวค อัพ เซล ข้าวแกง, เดน ไอ ซี วัน แชโดว์ เนียร์ เดอะ วีไอพี เทเบิล. เน็กซ์ มินิท, ไชนี แฟลช ไดร์ฟ กอน ออลเรดี้ ครับ!';
+    } else {
+      // Fallback if device has zero Thai voices: distinct deep slow English voice
+      customPitch = 0.82;
+      customRate = Math.max(0.65, rate * 0.78);
+      utterance.text = `${text} krub!`;
+    }
+  } else if (suspectId === 's-shiroko') {
+    const usFemales = voices.filter(
+      (v) => v.lang.toLowerCase().startsWith('en-us') && detectVoiceGender(v.name) === 'female'
+    );
+    const shirokoVoice = usFemales.find((v) =>
+      ['aria', 'ava', 'michelle', 'samantha', 'zira'].some((h) => v.name.toLowerCase().includes(h))
+    );
+    if (shirokoVoice || usFemales[0]) matchedVoice = shirokoVoice ?? usFemales[0];
+    customPitch = text.toLowerCase().includes('nong tui') ? 1.04 : 0.98;
+    customRate = rate * 0.98;
+  } else if (suspectId === 's-rita') {
+    const usFemales = voices.filter(
+      (v) => v.lang.toLowerCase().startsWith('en-us') && detectVoiceGender(v.name) === 'female'
+    );
+    const ritaVoice = usFemales.find((v) =>
+      ['jenny', 'google us', 'emma', 'ana'].some((h) => v.name.toLowerCase().includes(h))
+    );
+    if (ritaVoice) matchedVoice = ritaVoice;
+    else if (usFemales.length > 1) matchedVoice = usFemales[1];
+    customPitch = 1.06;
+    customRate = Math.min(1.2, rate * 1.08);
+  } else if (suspectId === 's-conan') {
+    customPitch = 1.02;
+    customRate = rate * 0.98;
+  } else if (suspectId === 's-ton') {
+    customPitch = 0.86;
+    customRate = rate * 0.98;
+  }
 
   if (matchedVoice) {
     utterance.voice = matchedVoice;
     utterance.lang = matchedVoice.lang;
   } else {
-    utterance.lang = preferredLangs[0];
+    utterance.lang = suspectId === 's-frame' ? 'th-TH' : preferredLangs[0];
   }
 
-  utterance.rate = rate;
-  utterance.pitch = computeNaturalPitch(matchedVoice?.name, gender);
+  utterance.rate = customRate;
+  utterance.pitch = customPitch;
   utterance.volume = 1;
 
   // Precompute word start character offsets for boundary mapping
@@ -307,14 +511,15 @@ export function speakEvidenceAudio(
   let finished = false;
   let boundarySupported = false;
   let fallbackWordIdx = 0;
-  let fallbackInterval: number | undefined;
+  let fallbackStepTimer: number | undefined;
+  const wordsList = text.match(/\S+/g) ?? [];
 
   const finishOnce = () => {
     if (finished) return;
     finished = true;
     window.clearTimeout(fallbackTimer);
-    if (fallbackInterval !== undefined) {
-      window.clearInterval(fallbackInterval);
+    if (fallbackStepTimer !== undefined) {
+      window.clearTimeout(fallbackStepTimer);
     }
     onWordIndex?.(-1);
     onEnd?.();
@@ -326,9 +531,9 @@ export function speakEvidenceAudio(
       if (finished) return;
       if (typeof event.charIndex === 'number') {
         boundarySupported = true;
-        if (fallbackInterval !== undefined) {
-          window.clearInterval(fallbackInterval);
-          fallbackInterval = undefined;
+        if (fallbackStepTimer !== undefined) {
+          window.clearTimeout(fallbackStepTimer);
+          fallbackStepTimer = undefined;
         }
         let idx = 0;
         for (let i = 0; i < wordStarts.length; i++) {
@@ -342,15 +547,29 @@ export function speakEvidenceAudio(
       }
     };
 
-    // Fallback timed word progression for browsers/mobile where onboundary doesn't fire
-    const msPerWord = Math.max(180, Math.round(360 / Math.max(0.5, rate)));
-    fallbackInterval = window.setInterval(() => {
+    const scheduleNextWord = () => {
       if (finished || boundarySupported) return;
-      fallbackWordIdx += 1;
-      if (fallbackWordIdx < wordStarts.length) {
-        onWordIndex(fallbackWordIdx);
+      const curWord = wordsList[fallbackWordIdx] ?? '';
+      const cleanLen = curWord.replace(/[^a-zA-Z0-9]/g, '').length;
+      const punctPause = /[.!?]$/.test(curWord) ? 320 : /[,;:—]$/.test(curWord) ? 180 : 0;
+      const baseMs = 115 + cleanLen * 44 + punctPause;
+      const delayMs = Math.max(130, Math.round(baseMs / Math.max(0.55, customRate)));
+
+      fallbackStepTimer = window.setTimeout(() => {
+        if (finished || boundarySupported) return;
+        fallbackWordIdx += 1;
+        if (fallbackWordIdx < wordStarts.length) {
+          onWordIndex(fallbackWordIdx);
+          scheduleNextWord();
+        }
+      }, delayMs);
+    };
+
+    utterance.onstart = () => {
+      if (!finished && !boundarySupported) {
+        scheduleNextWord();
       }
-    }, msPerWord);
+    };
   }
 
   // Safety timeout in case mobile browsers miss onend

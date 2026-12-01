@@ -82,6 +82,13 @@ export const DESK_STATION_ITEMS: DeskStationItem[] = [
     price: 550,
     descThai: 'ลูกโลกหมุนได้ประดับโต๊ะ สำหรับวางแผนคดีระดับโลก',
   },
+  {
+    id: 'nongtui_plush',
+    icon: 'pets',
+    nameThai: 'ตุ๊กตาน้องตุ้ยคาปิบาร่า',
+    price: 250,
+    descThai: 'ตุ๊กตาคาปิบาร่าหน้าเบื่อโลก ของที่ระลึกจากคดีอีเวนต์ EVT-001!',
+  },
 ];
 
 export const DESK_ITEM_MAP: Record<DeskItemId, DeskStationItem> = {
@@ -89,6 +96,7 @@ export const DESK_ITEM_MAP: Record<DeskItemId, DeskStationItem> = {
   typewriter: DESK_STATION_ITEMS[1],
   gramophone: DESK_STATION_ITEMS[2],
   globe: DESK_STATION_ITEMS[3],
+  nongtui_plush: DESK_STATION_ITEMS[4],
 };
 
 export const OFFICE_UPGRADES: OfficeUpgrade[] = [

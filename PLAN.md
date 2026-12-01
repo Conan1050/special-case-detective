@@ -37,23 +37,48 @@
   - `src/components/CaseWarningCutscene.tsx`, `src/components/InvestigationView.tsx`: ฉากพิเศษ `"3 STRIKES!"` ผู้กำกับตบโต๊ะเตือนเมื่อตอบผิดครบ 3 ครั้งใน 1 คดี
   - `src/components/SkillTutoringModal.tsx`, `src/data/tutoringDrills.ts`, `src/components/SkillProfilePanel.tsx`: ระบบติวพิเศษจุดอ่อน (Weakness Tutor) แนะนำสายที่ Skill EXP ต่ำสุด + สูตรลัด + แบบฝึกหัดรับ +15 EXP/ข้อ
   - `src/components/OfficeShopPanel.tsx`, `src/components/PixelSceneBanner.tsx`, `src/components/PixelAvatar.tsx`, `src/data/officeUpgrades.ts`, `src/types/game.ts`: ร้านแต่งโต๊ะ Station 3 จุด (ซ้าย/กลาง/ขวา) แบบวางเฟอร์นิเจอร์จริง + ตู้เสื้อผ้าซื้อ/เปลี่ยนชุดนักสืบ 4 ชุด
+- **โทรศัพท์สายด่วนคดีอีเวนต์ (Event Hotline — เตรียมพร้อมสำหรับคดี C2++):**
+  - `src/components/PixelSceneBanner.tsx`, `src/App.tsx`, `src/index.css`: เพิ่มโทรศัพท์สีแดงสไตล์เรโทรบนโต๊ะทำงาน + ปุ่ม `"สายด่วน HQ"` เปิด Modal สายด่วนจากผู้กำกับ (รองรับสถานะ `hasEventCall` สั่น/กะพริบเมื่อมีคดีอีเวนต์)
+- **Event Case #01 (`EVT-001: The Vanished Flash Drive`) — สร้างเสร็จแล้ว (ยังไม่ push):**
+  - `src/types/game.ts`, `src/components/PixelAvatar.tsx`, `src/data/officeUpgrades.ts`, `src/components/PixelSceneBanner.tsx`: เพิ่ม 6 ตัวละครพิเศษ (`shiroko`, `nongtui`, `rita`, `conan`, `ton`, `frame`) + ของรางวัล `nongtui_plush` วางบนโต๊ะ Station
+  - `src/utils/audio.ts`: เพิ่มเสียงน้องตุ้ย (`playCapybaraWhine`, `playCapybaraAnnoyed` พ่นน้ำลาย `*PTUI!*`)
+  - `src/data/cases/eventCase01.ts`, `src/components/CrimeSceneSearch.tsx`, `src/components/NongTuiSpitCutscene.tsx`: คดีอีเวนต์ 3 Chapters, สำรวจที่เกิดเหตุ 2D Pixel, มินิเกม 3 แบบ (จูน CCTV / สแกน USB โคนัน / ล็อกไทม์ไลน์), Guided Chapter Flow (Checklist + ล็อกปุ่มชี้ตัวจนถึง Ch.3), 5 โจทย์ C2++, และคัตซีนน้องตุ้ยพ่นน้ำลาย
+  - `src/components/CaseIntroCutscene.tsx`, `src/components/CaseArrestCutscene.tsx`, `src/components/InvestigationView.tsx`, `src/App.tsx`: คัตซีนเปิดคดี, ระบบ **Forced Twist 3 โอกาส** (ชี้ตัวผิดได้ 2 ครั้ง ก่อนครั้งที่ 3 จะตัดเข้าคัตซีนเดินเหยียบอึน้องตุ้ยเจอแฟลชไดร์ฟ! ปรับจังหวะคัตซีนตอนจบช้าลง 3.2s/6.8s + ปุ่มฉากถัดไป), และเชื่อมสายด่วน `hasEventCall`
+  - `src/components/NongTuiJoinCutscene.tsx`, `src/components/CaseWarningCutscene.tsx`, `src/components/PixelSceneBanner.tsx`: จบคดีแล้วขึ้นคัตซีน **น้องตุ้ยแอบนอนท้ายรถ → แต่งตั้งเป็นคาปิบาร่าประจำ สน.** (มาเดินในออฟฟิศ + บัฟพิเศษช่วยตัดช้อยส์ผิดทันทีเมื่อตอบผิดครบ 3 ครั้ง!)
 - **Build & QA ล่าสุด:**
-  - `npm.cmd run build` ผ่าน (52 modules, 0 errors)
+  - `npm.cmd run build` ผ่าน (56 modules, 0 errors)
+  - แก้ไข Dev Check 1–4: ปรับเสียงเฟรม `pitch 0.72` (เสียงชาย), ซิงค์ซับไตเติลตามความยาวคำ+จังหวะวรรคตอนใน `onstart`, กระจายเฉลย `EVT-001` (`C/B/D/A/C`), และอัปเกรดฉากคัตซีนอีเวนต์ให้ยิ่งใหญ่ (แชนเดอเลียร์, พรมแดง, สปอตไลต์, เวทีรวมตัว 6 คน)
+  - รอเสนอไอเดียข้อ 5: มินิคัตซีนหลังสอบปากคำเสร็จ
   - Headless QA Audit (Vite SSR + Node): 8 คดี, 24 โจทย์, 5 ของแต่ง, Daily Board (Day 1–15), และ Cutscene 8 คดี **ผ่าน 0 P0 bugs**; พบ P1 Dictionary coverage `82.4%` (ขาดคำพื้นฐานเช่น `hq`, `pm`, `play`, `yes`, `voicemail`, `app`)
   - วิเคราะห์ฟีดแบ็ก Google Sheet 10 รายการแล้ว (เฉลี่ย 4.5/5.0)
 
-## 3. Next Steps (จัดลำดับจากฟีดแบ็กหลังไมค์ 30/11 + Google Sheet)
-- **Batch A — Quick Wins (UX, UI, Audio แก้เร็วเห็นผลทันที):**
-  1. **ปุ่ม Skip vs ถัดไป (`ChiefCoachBar.tsx`):** ลดความเด่นปุ่ม "ข้าม/Skip" ให้เป็นปุ่มรองตัวเล็กสีจาง และทำให้ปุ่ม "ถัดไป/เข้าใจแล้ว" เด่นชัดแทน (แก้ปัญหาคนกดข้ามวิธีเล่นโดยไม่ตั้งใจ)
-  2. **กล่องอธิบายเฉลยลายตา (`InvestigationView.tsx`, `index.css`):** จัด layout กล่อง `.feedback-correct` ให้อ่านง่าย สบายตา แบ่งสัดส่วนชัดเจน (เบาะแส → คำอธิบาย → ศัพท์)
-  3. **SFX ตอบถูก/ผิด + เพลง BGM เบาๆ (`audio.ts`):** ปรับ SFX ถูก/ผิดให้ชัดขึ้น และเพิ่ม Web Audio API Lo-Fi/Noir Detective BGM เบาๆ (พร้อมปุ่มเปิด-ปิด)
-- **Batch B — Gameplay & Progression Features:**
-  4. **ฉากพิเศษเมื่อตอบผิดครบ 3 ครั้งใน 1 คดี:** ฉากผู้กำกับเตือน/ความกดดันเพิ่มเมื่อพลาด 3 ครั้ง
-  5. **ระบบติวพิเศษตามจุดอ่อน Skill EXP:** โหมดฝึกซ้อมเฉพาะสายที่ Skill EXP ต่ำสุด (POS / Grammar / Vocab / Listening / Reading)
-  6. **แต่งโต๊ะ/Station นักสืบ & ซื้อชุดนักสืบ:** ขยาย `PixelSceneBanner` และ `PixelAvatar` ให้ของตกแต่ง/เฟอร์นิเจอร์และชุดที่ซื้อจากร้านมาวาง/สวมใส่จริงบนโต๊ะและตัวละคร
-- **Batch C — High-Difficulty Content & Dictionary:**
-  7. **คดีฆาตกรรมโหดๆ ระดับ C1–C2:** เพิ่มคดี `murder` ความยากสูงสำหรับผู้เล่นสายแข็ง
-  8. เติมคำพื้นฐานที่ขาดใน `wordDictionary.ts` (`hq`, `pm`, `play`, `yes`, `voicemail`, `app`) + แจ้งเตือน fallback เมื่อ `speechSynthesis` ใช้ไม่ได้
+## 3. Next Steps — แผนงานสร้าง Event Case #01 (`EVT-001: The Vanished Flash Drive`)
+*(Batch A & B ถูก push ขึ้น `main` แล้วที่ `7d126a8`; ล่าสุดเพิ่มโทรศัพท์สายด่วนบนโต๊ะแล้ว)*
+
+สิ่งที่เหลือต้องทำสำหรับ **Event Case (`EVT-001` — 3 Chapters, C2++)**:
+1. **Types & Character Assets (`src/types/game.ts`, `src/components/PixelAvatar.tsx`):**
+   - เพิ่ม `PixelAvatarId` ใหม่ 6 ตัว: `'shiroko' | 'nongtui' | 'rita' | 'conan' | 'ton' | 'frame'` (อิงจากภาพ `event-characters-preview.jpg` ที่อนุมัติแล้ว)
+   - เพิ่ม field รองรับ Event/Chapter ใน `DetectiveCase` (`isEventCase?`, `chapters?`, `forcedTwistEnding?`) และ `crimeSceneHotspots` (จุดคลิกสำรวจในที่เกิดเหตุ)
+   - เพิ่ม `DeskItemId` รางวัลพิเศษ `'nongtui_plush'` (ตุ๊กตาน้องตุ้ยคาปิบาร่า) ใน `officeUpgrades.ts` & `PixelSceneBanner.tsx`
+2. **Character Voice Profiles (`src/utils/audio.ts`):**
+   - เพิ่มโปรไฟล์เสียงเฉพาะตัวละคร (`voiceProfile`): ชิโระโกะ (2 โทน US Female #1), ริต้า (US Female #2 สดใส), โคนัน (UK Scouse), ต้น (UK Brummie จริงจัง), เฟรม (`th-TH` Google Translate Thaiglish)
+   - เพิ่ม Web Audio SFX ของน้องตุ้ย: `playCapybaraWhine()` (งอแง) และ `playCapybaraAnnoyed()` (รำคาญ + พ่นน้ำลาย `*PTUI!*`)
+3. **Event Case Data (`src/data/cases/eventCase01.ts`):**
+   - เขียนข้อมูลคดี `EVT-001` แบ่ง **3 Chapters** (Day 1: ห้อง VIP สตูดิโอ, Day 2: มุมเบาะน้องตุ้ย & เซิร์ฟเวอร์, Day 3: วันตัดสิน)
+   - ตัวละคร 6 คน + คำให้การ + ไอเทมจากน้องตุ้ย/โคนัน + **5 โจทย์ภาษาอังกฤษระดับ C2++** + จุดสำรวจ 2D Pixel ในที่เกิดเหตุ
+   - เพิ่มศัพท์ C2++ เข้า `wordDictionary.ts`
+4. **Crime Scene Inspection & Chapter Flow (`src/components/CrimeSceneSearch.tsx`, `src/components/InvestigationView.tsx`):**
+   - สร้างฉากสำรวจที่เกิดเหตุ 2D Pixel ให้ผู้เล่นคลิกตรวจจุดต้องสงสัยเพื่อปลดล็อกหลักฐานเข้าแฟ้ม
+   - รองรับการเล่นทีละ Chapter (1 → 2 → 3) และ **Forced Twist** ใน Chapter 3 (กดชี้ตัวใครก็ผิด → ตัดเข้าคัตซีนพิเศษทันที)
+5. **Event Intro, Nong Tui Spit, & Twist Cutscenes (`src/components/CaseIntroCutscene.tsx`, `src/components/CaseArrestCutscene.tsx`):**
+   - Pre-Case Cutscene สำหรับ `EVT-001` (ไฟสตูดิโอดับพรึ่บ + เงากลมๆ เดินผ่านโต๊ะ)
+   - **Funny Nong Tui Spit Cutscene (จุดขาย!):** นักสืบยื่นหน้าเข้าไปส่องแว่นขยาย → น้องตุ้ยทำหน้าเบื่อโลก `- _ -` แล้วพ่นน้ำลาย `*PTUI!!*` เต็มหน้านักสืบ (พร้อมเสียง `playCapybaraAnnoyed`) ก่อนคายหลักฐานออกมา!
+   - Special Ending Cutscene: นักสืบเดินวนในห้อง → **เหยียบอึน้องตุ้ย (`SQUISH!`)** → แสงทองแฟลชไดร์ฟโผล่ → ล้างเปิดดูเจอข้อมูลครบ ทุกคนมองน้องตุ้ย แต่น้องตุ้ยเคี้ยวหญ้าหน้าเบื่อโลก!
+6. **Hotline Integration & QA (`src/App.tsx`, `npm.cmd run build`):**
+   - เปิด `hasEventCall={true}` บนโทรศัพท์สีแดงเมื่อยังไม่ปิด `EVT-001` กดรับสายแล้วเข้าคดีอีเวนต์ได้ทันที + แจกรางวัลใหญ่ (`$3,500 + 600 XP + ตุ๊กตาน้องตุ้ย`)
+   - ทดสอบ `npm.cmd run build` + เล่นทดสอบบน Localhost ก่อน push
+
+- **Batch C (ค้างไว้หลัง Event):** คดีฆาตกรรมโหดๆ C1–C2 เพิ่มเติม + เติมคำพื้นฐานที่ขาดใน `wordDictionary.ts`
 
 ## 4. Constraints / Notes
 - **อัปเดต `PLAN.md` ทุกครั้ง:** หลังจบงานหรือเปลี่ยนสถานะสำคัญ ให้บันทึกความคืบหน้าลงใน `PLAN.md` เสมอเพื่อประหยัดโทเค่น

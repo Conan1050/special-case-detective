@@ -34,7 +34,13 @@ export type PixelAvatarId =
   | 'smuggler'
   | 'chemist'
   | 'executive'
-  | 'guard';
+  | 'guard'
+  | 'shiroko'
+  | 'nongtui'
+  | 'rita'
+  | 'conan'
+  | 'ton'
+  | 'frame';
 
 export type OfficeUpgradeId =
   | 'coffee_machine'
@@ -118,6 +124,18 @@ export interface EvidenceChallenge {
   };
 }
 
+export interface CrimeSceneHotspot {
+  id: string;
+  chapter: 1 | 2 | 3;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  labelThai: string;
+  foundTextThai: string;
+  unlocksChallengeId?: string;
+}
+
 export interface DetectiveCase {
   id: string;
   caseNumber: string;
@@ -134,11 +152,14 @@ export interface DetectiveCase {
   challenges: EvidenceChallenge[];
   culpritId: string;
   verdictSummaryThai: string;
+  isEventCase?: boolean;
+  forcedTwistEnding?: boolean;
+  crimeSceneHotspots?: CrimeSceneHotspot[];
 }
 
 export type DetectiveOutfitId = 'classic' | 'noir' | 'cyber' | 'formal';
 
-export type DeskItemId = 'potted_plant' | 'typewriter' | 'gramophone' | 'globe';
+export type DeskItemId = 'potted_plant' | 'typewriter' | 'gramophone' | 'globe' | 'nongtui_plush';
 
 export type DeskSlotId = 'left' | 'center' | 'right';
 
@@ -170,6 +191,7 @@ export interface PlayerProgress {
   equippedOutfit?: DetectiveOutfitId;
   ownedDeskItems?: DeskItemId[];
   placedDeskSlots?: Partial<Record<DeskSlotId, DeskItemId>>;
+  hasNongTuiMascot?: boolean;
   coffeeShieldUsedDay: number;
   catHintUsedDay: number;
   solvedCaseIds: string[];

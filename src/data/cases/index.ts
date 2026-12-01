@@ -1,9 +1,11 @@
 import { CASES_BATCH_1 } from './casesBatch1';
 import { CASES_BATCH_2 } from './casesBatch2';
 import { CASES_BATCH_3 } from './casesBatch3';
+import { EVENT_CASE_01 } from './eventCase01';
 import type { CaseCategory, DetectiveCase, EnglishSkillFocus } from '../../types/game';
 
 export const ALL_CASES: DetectiveCase[] = [...CASES_BATCH_1, ...CASES_BATCH_2, ...CASES_BATCH_3];
+export { EVENT_CASE_01 };
 
 export const CATEGORY_META: Record<
   CaseCategory,

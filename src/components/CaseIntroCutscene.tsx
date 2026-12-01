@@ -80,10 +80,74 @@ const CUTSCENE_META: Record<string, CutsceneMeta> = {
       'โครม!! หุ่นล้มทับขวดแยมสตรอว์เบอร์รีแตกกระจายเต็มพื้น!',
     ],
   },
+  'event-case-01': {
+    timestamp: '22:15 • BLACKOUT',
+    captions: [
+      '22:15 น. — ห้องรับรอง VIP สตูดิโอ NexaStudio จู่ๆ ไฟดับพรึ่บ!',
+      'ท่ามกลางความมืด มีเงาอ้วนกลมปริศนาเดินต้วมเตี้ยมผ่านโต๊ะผู้บริหาร...',
+      'ไฟติดกลับมา! แฟลชไดร์ฟต้นแบบพันล้านหายไปแล้ว! ถึงเวลาสืบ 3 Chapters!',
+    ],
+  },
 };
 
 function renderSceneArtwork(caseId: string, phase: 1 | 2 | 3): React.ReactNode {
   switch (caseId) {
+    case 'event-case-01':
+      return (
+        <>
+          {/* Grand VIP Gala Hall & City Skyline */}
+          <rect width="64" height="20" fill={phase === 2 ? '#020617' : '#1e1b2e'} />
+          <rect y="20" width="64" height="6" fill={phase === 2 ? '#090d16' : '#451a03'} />
+          <rect x="20" y="20" width="24" height="6" fill={phase === 2 ? '#1e1b2e' : '#991b1b'} />
+          {/* Tall Windows with Night City Lights */}
+          <rect x="4" y="3" width="12" height="14" fill="#0f172a" />
+          <rect x="48" y="3" width="12" height="14" fill="#0f172a" />
+          <rect x="6" y="7" width="3" height="10" fill="#1e293b" />
+          <rect x="52" y="6" width="4" height="11" fill="#1e293b" />
+          {phase !== 2 && (
+            <>
+              <rect x="7" y="9" width="1" height="1" fill="#facc15" />
+              <rect x="54" y="8" width="1" height="1" fill="#38bdf8" />
+              {/* Grand Chandelier */}
+              <rect x="27" y="1" width="10" height="2" fill="#facc15" />
+              <rect x="29" y="3" width="6" height="2" fill="#fef08a" />
+              <polygon points="22,5 42,5 48,20 16,20" fill="#fef08a" opacity="0.1" />
+            </>
+          )}
+          {/* Velvet Display Pedestal & Prototype Flash Drive */}
+          <rect x="25" y="14" width="14" height="6" fill="#78350f" />
+          <rect x="24" y="13" width="16" height="1" fill="#facc15" />
+          {phase === 1 && (
+            <g className="led-blink-1">
+              <rect x="30" y="10" width="4" height="3" fill="#38bdf8" />
+              <rect x="31" y="9" width="2" height="1" fill="#f8fafc" />
+            </g>
+          )}
+          {phase === 2 && (
+            <>
+              <rect x="29" y="3" width="6" height="1" fill="#ef4444" className="alert-flash" />
+              <polygon points="24,4 40,4 46,20 18,20" fill="#ef4444" opacity="0.09" />
+              <g transform="translate(26, 12)">
+                <g style={{ animation: 'capySneak 2.4s linear forwards' }}>
+                  <g className="silhouette-bob">
+                    <rect x="1" y="2" width="10" height="6" fill="#1e293b" />
+                    <rect x="2" y="1" width="2" height="1" fill="#334155" />
+                    <rect x="8" y="1" width="2" height="1" fill="#334155" />
+                    <rect x="9" y="3" width="3" height="3" fill="#334155" />
+                    <rect x="9" y="3" width="1" height="1" fill="#facc15" />
+                  </g>
+                </g>
+              </g>
+            </>
+          )}
+          {phase === 3 && (
+            <g className="alert-flash">
+              <rect x="31" y="4" width="2" height="5" fill="#ef4444" />
+              <rect x="31" y="10" width="2" height="2" fill="#facc15" />
+            </g>
+          )}
+        </>
+      );
     case 'case-finance-01':
       return (
         <>

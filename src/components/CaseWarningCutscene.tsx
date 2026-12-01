@@ -1,18 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import type { DetectiveCase } from '../types/game';
-import { playPixelSfx } from '../utils/audio';
+import { playCapybaraWhine, playPixelSfx } from '../utils/audio';
 import { PixelCharacterSprite } from './PixelAvatar';
 import { PixelIcon } from './PixelIcon';
 
 interface CaseWarningCutsceneProps {
   caseItem: DetectiveCase;
   soundEnabled: boolean;
+  hasNongTuiMascot?: boolean;
   onContinue: () => void;
 }
 
 export const CaseWarningCutscene: React.FC<CaseWarningCutsceneProps> = ({
   caseItem,
   soundEnabled,
+  hasNongTuiMascot = false,
   onContinue,
 }) => {
   const [phase, setPhase] = useState<1 | 2>(1);
@@ -22,10 +24,14 @@ export const CaseWarningCutscene: React.FC<CaseWarningCutsceneProps> = ({
     playPixelSfx('wrong', soundEnabled);
     const t = window.setTimeout(() => {
       setPhase(2);
-      playPixelSfx('click', soundEnabled);
+      if (hasNongTuiMascot) {
+        playCapybaraWhine(soundEnabled);
+      } else {
+        playPixelSfx('click', soundEnabled);
+      }
     }, 1200);
     return () => window.clearTimeout(t);
-  }, [soundEnabled]);
+  }, [hasNongTuiMascot, soundEnabled]);
 
   return (
     <div className="cutscene-shell">
@@ -81,6 +87,17 @@ export const CaseWarningCutscene: React.FC<CaseWarningCutsceneProps> = ({
             </g>
             <rect x="47" y="9" width="1" height="2" fill="#38bdf8" />
             <rect x="48" y="11" width="1" height="1" fill="#38bdf8" />
+
+            {/* Nong Tui Precinct Mascot helping out! */}
+            {hasNongTuiMascot && (
+              <g transform="translate(50, 11) scale(0.62)">
+                <g style={{ animation: 'silhouetteBob 0.7s infinite' }}>
+                  <PixelCharacterSprite avatarId="nongtui" />
+                  <rect x="4" y="1" width="8" height="2" fill="#1e3a8a" />
+                  <rect x="7" y="1" width="2" height="1" fill="#facc15" />
+                </g>
+              </g>
+            )}
           </svg>
 
           <div className="cutscene-timestamp" style={{ borderColor: '#ef4444', color: '#fecaca' }}>
@@ -96,6 +113,8 @@ export const CaseWarningCutscene: React.FC<CaseWarningCutsceneProps> = ({
             <PixelIcon name="warning" size={18} />{' '}
             {phase === 1
               ? 'ผู้กำกับตบโต๊ะเตือน! คุณตอบผิดครบ 3 ครั้งในคดีนี้แล้ว ผู้ต้องสงสัยเริ่มไหวตัวทัน!'
+              : hasNongTuiMascot
+              ? 'งือออ~ น้องตุ้ยประจำ สน. รีบวิ่งมาคาบคำใบ้ช่วย! (ตัดช้อยส์ผิดออกให้ 1 ข้อทันที!)'
               : 'คำแนะนำจากผู้กำกับ: ลองจิ้มคำศัพท์เพื่อแปลไทย หรือเปิดโน้ตไวยากรณ์ Post-it ด้านบนก่อนเลือกคำตอบนะ!'}
           </div>
           <div className="cutscene-footer">

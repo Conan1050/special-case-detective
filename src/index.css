@@ -756,6 +756,79 @@ body {
   font-size: 0.92rem;
 }
 
+.pixel-scene-banner {
+  position: relative;
+}
+
+.hotline-banner-btn {
+  position: absolute;
+  bottom: 8px;
+  left: 10px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(127, 29, 29, 0.94);
+  color: #fef08a;
+  border: 2px solid #ef4444;
+  font-family: 'Silkscreen', monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 #090d16;
+}
+
+.hotline-banner-btn:hover {
+  background: #b91c1c;
+}
+
+@keyframes phoneJumpRing {
+  0%, 55%, 100% { transform: translate(0, 0) rotate(0deg); }
+  10% { transform: translate(-0.8px, -1.8px) rotate(-6deg); }
+  20% { transform: translate(0.8px, -2.2px) rotate(6deg); }
+  30% { transform: translate(-0.8px, -1.8px) rotate(-6deg); }
+  40% { transform: translate(0.8px, -1.2px) rotate(5deg); }
+  50% { transform: translate(0, 0) rotate(0deg); }
+}
+
+@keyframes phoneBtnJump {
+  0%, 58%, 100% { transform: translateY(0) rotate(0deg); }
+  10% { transform: translateY(-5px) rotate(-2.5deg); }
+  20% { transform: translateY(-6px) rotate(2.5deg); }
+  30% { transform: translateY(-4px) rotate(-2deg); }
+  40% { transform: translateY(-2px) rotate(1.5deg); }
+  50% { transform: translateY(0) rotate(0deg); }
+}
+
+.hotline-banner-btn.hotline-active {
+  animation: phoneBtnJump 1.1s infinite;
+  background: #dc2626;
+  border-color: #facc15;
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.8), 3px 3px 0 #090d16;
+}
+
+.hotline-alert-pill {
+  background: #facc15;
+  color: #7f1d1d;
+  padding: 1px 5px;
+  font-size: 0.64rem;
+  font-weight: 700;
+  border: 1px solid #090d16;
+}
+
+.hotline-ringing {
+  animation: phoneJumpRing 0.9s infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes spitFly {
+  0% { transform: translate(40px, 13px); opacity: 1; }
+  50% { transform: translate(31px, 10px); opacity: 1; }
+  100% { transform: translate(22px, 13px); opacity: 1; }
+}
+
 .opt-letter {
   background: #334155;
   color: var(--gold);
@@ -2235,6 +2308,125 @@ body {
 
 .phishing-packet {
   animation: packetFly 1.2s ease-out forwards;
+}
+
+@keyframes capySneak {
+  0% { transform: translateX(12px); }
+  100% { transform: translateX(-14px); }
+}
+
+@keyframes redThreadDraw {
+  0% { stroke-dashoffset: 24; }
+  100% { stroke-dashoffset: 0; }
+}
+
+@keyframes spotlightSweep {
+  0%, 100% { transform: translateX(-10px); }
+  50% { transform: translateX(10px); }
+}
+
+@keyframes walkRightShort {
+  0% { transform: translateX(0px); }
+  100% { transform: translateX(8px); }
+}
+
+@keyframes drivePop {
+  0% { transform: translate(-6px, 3px); opacity: 0.3; }
+  55% { transform: translate(-2px, -3px); opacity: 1; }
+  100% { transform: translate(0px, 0px); opacity: 1; }
+}
+
+@keyframes stinkWave {
+  0% { transform: translateY(1px); opacity: 0.95; }
+  100% { transform: translateY(-3px); opacity: 0.15; }
+}
+
+@keyframes confettiFall {
+  0% { transform: translateY(-2px); opacity: 1; }
+  100% { transform: translateY(18px); opacity: 0.15; }
+}
+
+@keyframes stageShake {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-2px, 1px); }
+  50% { transform: translate(2px, -1px); }
+  75% { transform: translate(-1px, 1px); }
+}
+
+@keyframes spitLunge {
+  0% { transform: translateX(0px); }
+  30% { transform: translateX(-2px); }
+  100% { transform: translateX(0px); }
+}
+
+@keyframes dropletDrip {
+  0% { transform: translateY(0px); opacity: 1; }
+  100% { transform: translateY(2px); opacity: 0.7; }
+}
+
+.suspect-avatar-stage {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.suspect-idle svg {
+  animation: silhouetteBob 2.2s ease-in-out infinite;
+}
+
+.suspect-speaking svg {
+  animation: silhouetteBob 0.45s ease-in-out infinite;
+}
+
+.expression-bubble {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Silkscreen', monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  border: 2px solid #090d16;
+  box-shadow: 2px 2px 0 #090d16;
+  z-index: 2;
+  animation: silhouetteBob 1.3s ease-in-out infinite;
+}
+
+.expression-bubble-ask {
+  background: #facc15;
+  color: #0f172a;
+}
+
+.expression-bubble-talk {
+  background: #38bdf8;
+  color: #082f49;
+}
+
+.expression-bubble-done {
+  background: #22c55e;
+  color: #052e16;
+}
+
+.case-closed-stamp {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 4px 14px;
+  font-family: 'Silkscreen', monospace;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #fef08a;
+  background: #991b1b;
+  border: 3px solid #facc15;
+  box-shadow: 3px 3px 0 #090d16;
+  animation: arrestStamp 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.1) forwards;
 }
 
 .alert-flash {

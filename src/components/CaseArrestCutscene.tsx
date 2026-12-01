@@ -53,6 +53,11 @@ const ARREST_CAPTIONS: Record<string, [string, string, string]> = {
     'จับตัว Max ได้คาหนังคาเขา! เชฟ Paul ยิ้มโล่งอกได้กล่องเค้กช็อกโกแลตคืน!',
     'ปิดคดีฮาๆ ประจำวัน! Max โดนลงโทษใส่ผ้ากันเปื้อนเช็ดพื้นร้านชดใช้ความผิด!',
   ],
+  'event-case-01': [
+    'ชี้ตัวผิดหมดเลย! นักสืบเดินคอตกวนหาหลักฐานในห้อง VIP อีกรอบ...',
+    'แผละ!! นักสืบเดินเหยียบกองอึของน้องตุ้ยกลางห้อง — แต่มีแสงสีทองแฟลชไดร์ฟโผล่ออกมา!!',
+    'ล้างเปิดดูเจอข้อมูลพันล้านครบ 100%! ไม่มีคนร้าย... น้องตุ้ยแค่เผลอกินเข้าไปเอง!!',
+  ],
 };
 
 function SirenWindow({ x = 3, y = 3 }: { x?: number; y?: number }) {
@@ -76,6 +81,83 @@ function Handcuffs({ x, y }: { x: number; y: number }) {
 }
 
 function renderArrestArtwork(caseId: string, phase: 1 | 2 | 3, culprit: Suspect) {
+  if (caseId === 'event-case-01') {
+    if (phase === 1) {
+      return (
+        <g>
+          {/* Phase 1: Grand VIP Studio Hall with Chandelier & Red Carpet */}
+          <rect width="64" height="20" fill="#1e1b2e" />
+          <rect y="20" width="64" height="6" fill="#451a03" />
+          <rect x="14" y="20" width="36" height="6" fill="#7f1d1d" />
+          <rect x="27" y="1" width="10" height="2" fill="#facc15" />
+          <polygon points="20,4 44,4 50,20 14,20" fill="#fef08a" opacity="0.08" />
+          <rect x="48" y="12" width="12" height="8" fill="#78350f" />
+          <g transform="translate(15, 8) scale(0.8)">
+            <g style={{ animation: 'walkRightShort 2.8s linear forwards' }}>
+              <g style={{ animation: 'silhouetteBob 0.6s infinite' }}>
+                <PixelCharacterSprite avatarId="detective" />
+              </g>
+            </g>
+          </g>
+          {/* Poop pile waiting ahead */}
+          <rect x="33" y="21" width="6" height="2" fill="#78350f" />
+          <rect x="34" y="20" width="4" height="1" fill="#92400e" />
+        </g>
+      );
+    }
+    if (phase === 2) {
+      return (
+        <g>
+          {/* Phase 2: SQUISH! Stepped on Nong Tui's poop + Golden Flash Drive pops beside boot! */}
+          <rect width="64" height="20" fill="#1e1b2e" />
+          <rect y="20" width="64" height="6" fill="#451a03" />
+          <rect x="14" y="20" width="36" height="6" fill="#7f1d1d" />
+          <polygon points="32,0 46,0 50,22 28,22" fill="#fde047" opacity="0.22" />
+          <g transform="translate(23, 8) scale(0.8)">
+            <PixelCharacterSprite avatarId="detective" shocked />
+          </g>
+          <rect x="27" y="21" width="9" height="2" fill="#78350f" />
+          {/* Green stink wisps */}
+          <rect x="30" y="18" width="1" height="2" fill="#84cc16" style={{ animation: 'stinkWave 1.1s infinite' }} />
+          <rect x="33" y="17" width="1" height="2" fill="#a3e635" style={{ animation: 'stinkWave 1.3s 0.3s infinite' }} />
+          <g style={{ animation: 'drivePop 0.7s ease-out forwards' }}>
+            <rect x="38" y="17" width="6" height="3" fill="#facc15" />
+            <rect x="39" y="16" width="4" height="1" fill="#38bdf8" />
+          </g>
+          <rect x="36" y="14" width="1" height="1" fill="#fef08a" style={{ animation: 'ledBlink 0.5s infinite' }} />
+          <rect x="45" y="15" width="1" height="1" fill="#fef08a" style={{ animation: 'ledBlink 0.6s infinite' }} />
+        </g>
+      );
+    }
+    return (
+      <g>
+        {/* Phase 3: Grand Stage Finale — Detective + Chief + All 6 Characters + DATA 100% + Confetti! */}
+        <rect width="64" height="20" fill="#0f172a" />
+        <rect y="20" width="64" height="6" fill="#1e293b" />
+        <rect x="16" y="2" width="32" height="7" fill="#064e3b" stroke="#10b981" strokeWidth="0.7" />
+        <rect x="19" y="5" width="26" height="2" fill="#4ade80" />
+        {/* Celebration confetti */}
+        <rect x="8" y="2" width="1" height="1" fill="#facc15" style={{ animation: 'confettiFall 1.8s infinite' }} />
+        <rect x="20" y="1" width="1" height="1" fill="#38bdf8" style={{ animation: 'confettiFall 2.1s 0.4s infinite' }} />
+        <rect x="44" y="2" width="1" height="1" fill="#f472b6" style={{ animation: 'confettiFall 1.9s 0.2s infinite' }} />
+        <rect x="55" y="1" width="1" height="1" fill="#4ade80" style={{ animation: 'confettiFall 2.2s 0.6s infinite' }} />
+        <g transform="translate(1, 11) scale(0.48)"><PixelCharacterSprite avatarId="detective" /></g>
+        <g transform="translate(8, 11) scale(0.48)"><PixelCharacterSprite avatarId="chief" /></g>
+        <g transform="translate(16, 11) scale(0.48)"><PixelCharacterSprite avatarId="shiroko" /></g>
+        <g transform="translate(23, 11) scale(0.48)"><PixelCharacterSprite avatarId="rita" /></g>
+        <g transform="translate(30, 11) scale(0.48)"><PixelCharacterSprite avatarId="conan" /></g>
+        <g transform="translate(37, 11) scale(0.48)"><PixelCharacterSprite avatarId="ton" /></g>
+        <g transform="translate(44, 11) scale(0.48)"><PixelCharacterSprite avatarId="frame" /></g>
+        <g transform="translate(52, 10) scale(0.65)">
+          <g style={{ animation: 'silhouetteBob 0.9s infinite' }}>
+            <PixelCharacterSprite avatarId="nongtui" />
+          </g>
+        </g>
+        <rect x="57" y="19" width="4" height="1" fill="#4ade80" />
+      </g>
+    );
+  }
+
   switch (caseId) {
     case 'case-finance-01': {
       if (phase === 3) {
@@ -382,14 +464,16 @@ export const CaseArrestCutscene: React.FC<CaseArrestCutsceneProps> = ({
   useEffect(() => {
     setPhase(1);
     playPixelSfx('click', soundEnabled);
+    const delay1 = caseItem.id === 'event-case-01' ? 3200 : 1800;
+    const delay2 = caseItem.id === 'event-case-01' ? 6800 : 3800;
     const t1 = window.setTimeout(() => {
       setPhase(2);
       playPixelSfx('click', soundEnabled);
-    }, 1200);
+    }, delay1);
     const t2 = window.setTimeout(() => {
       setPhase(3);
       playPixelSfx('case_win', soundEnabled);
-    }, 2600);
+    }, delay2);
 
     return () => {
       window.clearTimeout(t1);
@@ -435,10 +519,14 @@ export const CaseArrestCutscene: React.FC<CaseArrestCutsceneProps> = ({
           </div>
 
           {phase === 2 && (
-            <div className="arrest-pixel-badge arrest-badge-caught">CAUGHT!</div>
+            <div className="arrest-pixel-badge arrest-badge-caught">
+              {caseItem.id === 'event-case-01' ? 'SQUISH! FOUND!' : 'CAUGHT!'}
+            </div>
           )}
           {phase === 3 && (
-            <div className="arrest-pixel-badge arrest-badge-arrested">ARRESTED</div>
+            <div className="arrest-pixel-badge arrest-badge-arrested">
+              {caseItem.id === 'event-case-01' ? 'NO CULPRIT!' : 'ARRESTED'}
+            </div>
           )}
         </div>
 
@@ -452,18 +540,34 @@ export const CaseArrestCutscene: React.FC<CaseArrestCutsceneProps> = ({
           </div>
           <div className="cutscene-footer">
             <span className="cutscene-case-name">
-              ผู้ต้องหา: {culprit.name} ({culprit.role})
+              {caseItem.id === 'event-case-01'
+                ? `ฉากที่ ${phase}/3 • ปิดคดีอีเวนต์ EVT-001`
+                : `ผู้ต้องหา: ${culprit.name} (${culprit.role})`}
             </span>
-            <button
-              type="button"
-              className={`pixel-btn ${phase >= 3 ? 'pixel-btn-green tutorial-spotlight' : 'pixel-btn-primary'}`}
-              onClick={() => {
-                playPixelSfx('click', soundEnabled);
-                onFinish();
-              }}
-            >
-              <PixelIcon name="celebration" size={16} /> ดูสรุปรางวัล & ปิดคดี →
-            </button>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              {phase < 3 && (
+                <button
+                  type="button"
+                  className="pixel-btn pixel-btn-amber"
+                  onClick={() => {
+                    playPixelSfx('click', soundEnabled);
+                    setPhase((p) => (p === 1 ? 2 : 3));
+                  }}
+                >
+                  ฉากถัดไป →
+                </button>
+              )}
+              <button
+                type="button"
+                className={`pixel-btn ${phase >= 3 ? 'pixel-btn-green tutorial-spotlight' : 'pixel-btn-primary'}`}
+                onClick={() => {
+                  playPixelSfx('click', soundEnabled);
+                  onFinish();
+                }}
+              >
+                <PixelIcon name="celebration" size={16} /> ดูสรุปรางวัล & ปิดคดี →
+              </button>
+            </div>
           </div>
         </div>
       </div>

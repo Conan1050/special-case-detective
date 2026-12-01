@@ -1,14 +1,24 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { CaseBoard, type BoardDrawerTab } from './components/CaseBoard';
-import { CaseIntroCutscene } from './components/CaseIntroCutscene';
 import { ChiefCoachBar } from './components/ChiefCoachBar';
-import { InvestigationView } from './components/InvestigationView';
 import { PixelAvatar } from './components/PixelAvatar';
 import { PixelIcon } from './components/PixelIcon';
 import { PixelSceneBanner } from './components/PixelSceneBanner';
-import { SkillTutoringModal } from './components/SkillTutoringModal';
 import { TitleScreen } from './components/TitleScreen';
-import { ALL_CASES, pickDailyBoardCases } from './data/cases';
+
+const CaseIntroCutscene = lazy(() =>
+  import('./components/CaseIntroCutscene').then((m) => ({ default: m.CaseIntroCutscene }))
+);
+const CutscenePreviewStudio = lazy(() =>
+  import('./components/CutscenePreviewStudio').then((m) => ({ default: m.CutscenePreviewStudio }))
+);
+const InvestigationView = lazy(() =>
+  import('./components/InvestigationView').then((m) => ({ default: m.InvestigationView }))
+);
+const SkillTutoringModal = lazy(() =>
+  import('./components/SkillTutoringModal').then((m) => ({ default: m.SkillTutoringModal }))
+);
+import { ALL_CASES, EVENT_CASE_01, pickDailyBoardCases } from './data/cases';
 import { getRankInfo } from './data/officeUpgrades';
 import type {
   DeskItemId,
@@ -102,6 +112,7 @@ export function App() {
   const [activeDrawer, setActiveDrawer] = useState<BoardDrawerTab>('none');
   const [showHelpModal, setShowHelpModal] = useState<boolean>(false);
   const [showTutorModal, setShowTutorModal] = useState<boolean>(false);
+  const [showHotlineModal, setShowHotlineModal] = useState<boolean>(false);
   const [bgmEnabled, setBgmEnabled] = useState<boolean>(true);
 
   useEffect(() => {
@@ -144,8 +155,10 @@ export function App() {
 
   const activeCase = useMemo(() => {
     if (!activeCaseId) return null;
-    return ALL_CASES.find((c) => c.id === activeCaseId) ?? null;
+    return [...ALL_CASES, EVENT_CASE_01].find((c) => c.id === activeCaseId) ?? null;
   }, [activeCaseId]);
+
+  const hasEventCall = !progress.solvedCaseIds.includes(EVENT_CASE_01.id);
 
   const coffeeShieldAvailable =
     progress.ownedUpgrades.includes('coffee_machine') &&
@@ -284,16 +297,26 @@ export function App() {
         nextSkillXp[k] = (nextSkillXp[k] ?? 0) + (earnedSkillXp[k] ?? 0);
       });
 
+      const isEventBonus = caseItem.id === EVENT_CASE_01.id && !alreadySolved;
       return {
         ...prev,
         xp: prev.xp + xpGain,
         cash: prev.cash + cashGain,
         skillXp: nextSkillXp,
+        hasNongTuiMascot: prev.hasNongTuiMascot || isEventBonus,
         solvedCaseIds: alreadySolved ? prev.solvedCaseIds : [...prev.solvedCaseIds, caseItem.id],
         savedVocab: [...prev.savedVocab, ...newVocab],
       };
     });
   };
+
+  if (import.meta.env.DEV && window.location.search.includes('preview=cutscenes')) {
+    return (
+      <Suspense fallback={<div className="game-shell" style={{ padding: 24, textAlign: 'center', color: '#fde047' }}>กำลังโหลด Preview...</div>}>
+        <CutscenePreviewStudio />
+      </Suspense>
+    );
+  }
 
   if (showTitleScreen) {
     return (
@@ -325,6 +348,12 @@ export function App() {
         <PixelSceneBanner
           ownedUpgrades={progress.ownedUpgrades}
           placedDeskSlots={progress.placedDeskSlots}
+          hasNongTuiMascot={Boolean(progress.hasNongTuiMascot)}
+          hasEventCall={hasEventCall}
+          onAnswerPhone={() => {
+            playPixelSfx('new_day', progress.soundEnabled);
+            setShowHotlineModal(true);
+          }}
         />
         <div className="hud-bar">
           <div className="hud-player">
@@ -395,6 +424,64 @@ export function App() {
       </header>
 
       <main className="game-main">
+        <Suspense fallback={<div className="pixel-panel" style={{ padding: 24, textAlign: 'center', color: '#fde047' }}>กำลังโหลดฉาก...</div>}>
+        {showHotlineModal && (
+          <div className="help-modal-backdrop" role="dialog" aria-modal="true" aria-label="สายด่วนคดีอีเวนต์">
+            <div className="pixel-panel help-modal-card">
+              <div className="help-modal-head">
+                <h3>
+                  <PixelIcon name="call" size={20} /> โทรศัพท์สายด่วนคดีพิเศษ (Event Hotline)
+                </h3>
+                <button
+                  type="button"
+                  className="pixel-btn pixel-btn-sm pixel-btn-slate"
+                  onClick={() => setShowHotlineModal(false)}
+                >
+                  วางสาย
+                </button>
+              </div>
+              <div className="tutor-intro-row">
+                <PixelAvatar avatarId="chief" size={52} />
+                <p className="tutor-intro-text">
+                  <strong>ผู้กำกับ:</strong>{' '}
+                  {hasEventCall ? (
+                    <>
+                      &quot;ด่วนที่สุด! เกิดคดีอีเวนต์ใหญ่ <strong>{EVENT_CASE_01.titleThai}</strong> (3 Chapters •
+                      C2++ • 6 ตัวละครพิเศษ + น้องตุ้ยคาปิบาร่า!) รางวัลใหญ่{' '}
+                      <strong>$3,500 + 600 XP + น้องตุ้ยประจำ สน.!</strong> รับสายลุยเลยไหม?&quot;
+                    </>
+                  ) : (
+                    <>
+                      &quot;ยอดเยี่ยมมากนักสืบ! คุณปิดคดีอีเวนต์ <strong>EVT-001</strong> และแต่งตั้งน้องตุ้ยเป็นคาปิบาร่าประจำ สน. เรียบร้อยแล้ว!
+                      (อยากเล่นซ้ำอีกรอบก็กดปุ่มด้านล่างได้เลยครับ!)&quot;
+                    </>
+                  )}
+                </p>
+              </div>
+              <div className="help-modal-actions">
+                <button
+                  type="button"
+                  className="pixel-btn pixel-btn-sm pixel-btn-slate"
+                  onClick={() => setShowHotlineModal(false)}
+                >
+                  ไว้ทีหลัง
+                </button>
+                <button
+                  type="button"
+                  className="pixel-btn pixel-btn-sm pixel-btn-amber"
+                  onClick={() => {
+                    playPixelSfx('click', progress.soundEnabled);
+                    setShowHotlineModal(false);
+                    setActiveCaseId(EVENT_CASE_01.id);
+                    setPendingCutsceneCaseId(EVENT_CASE_01.id);
+                  }}
+                >
+                  <PixelIcon name="call" size={16} /> รับสายทำคดี EVT-001 ทันที! →
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
         {showTutorModal && (
           <SkillTutoringModal
             skillXp={progress.skillXp}
@@ -484,6 +571,7 @@ export function App() {
             ownedUpgrades={progress.ownedUpgrades}
             coffeeShieldAvailable={coffeeShieldAvailable}
             catHintAvailable={catHintAvailable}
+            hasNongTuiMascot={Boolean(progress.hasNongTuiMascot)}
             onUseCoffeeShield={() =>
               setProgress((prev) => ({ ...prev, coffeeShieldUsedDay: prev.day }))
             }
@@ -540,6 +628,7 @@ export function App() {
             onNextDay={handleNextDay}
           />
         )}
+        </Suspense>
       </main>
     </div>
   );

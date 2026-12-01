@@ -1,9 +1,14 @@
 import React from 'react';
 import type { DeskItemId, DeskSlotId, OfficeUpgradeId } from '../types/game';
+import { PixelCharacterSprite } from './PixelAvatar';
+import { PixelIcon } from './PixelIcon';
 
 interface PixelSceneBannerProps {
   ownedUpgrades: OfficeUpgradeId[];
   placedDeskSlots?: Partial<Record<DeskSlotId, DeskItemId>>;
+  hasNongTuiMascot?: boolean;
+  hasEventCall?: boolean;
+  onAnswerPhone?: () => void;
 }
 
 function renderDeskItem(itemId: DeskItemId | undefined, x: number) {
@@ -42,12 +47,21 @@ function renderDeskItem(itemId: DeskItemId | undefined, x: number) {
           <rect x="2" y="1" width="1" height="2" fill="#4ade80" />
         </g>
       );
+    case 'nongtui_plush':
+      return (
+        <g transform={`translate(${x}, 9) scale(0.38)`}>
+          <PixelCharacterSprite avatarId="nongtui" />
+        </g>
+      );
   }
 }
 
 export const PixelSceneBanner: React.FC<PixelSceneBannerProps> = ({
   ownedUpgrades,
   placedDeskSlots = {},
+  hasNongTuiMascot = false,
+  hasEventCall = false,
+  onAnswerPhone,
 }) => {
   const has = (id: OfficeUpgradeId) => ownedUpgrades.includes(id);
 
@@ -164,7 +178,60 @@ export const PixelSceneBanner: React.FC<PixelSceneBannerProps> = ({
         {renderDeskItem(placedDeskSlots.left, 7)}
         {renderDeskItem(placedDeskSlots.center, 22)}
         {renderDeskItem(placedDeskSlots.right, 41)}
+
+        {/* Living Precinct Mascot: Exact Nong Tui sprite wearing the Police Cap from the ceremony! */}
+        {hasNongTuiMascot && (
+          <g transform="translate(34, 7) scale(0.48)">
+            <rect x="2" y="15" width="12" height="2" fill="#f59e0b" />
+            <g style={{ animation: 'silhouetteBob 1.3s ease-in-out infinite' }}>
+              <PixelCharacterSprite avatarId="nongtui" />
+              <rect x="5" y="2" width="6" height="2" fill="#1e3a8a" />
+              <rect x="4" y="4" width="8" height="1" fill="#1d4ed8" />
+              <rect x="7" y="2" width="2" height="1" fill="#facc15" />
+            </g>
+          </g>
+        )}
+
+        {/* Retro Red Hotline Telephone on Desk (Event Cases) — inner g prevents CSS transform overriding translate */}
+        <g
+          transform="translate(15, 11)"
+          style={onAnswerPhone ? { cursor: 'pointer' } : undefined}
+          onClick={onAnswerPhone}
+        >
+          <g className={hasEventCall ? 'hotline-ringing' : undefined}>
+            <rect x="0" y="2" width="5" height="2" fill="#b91c1c" />
+            <rect x="1" y="1" width="3" height="1" fill="#dc2626" />
+            <rect x="0" y="0" width="5" height="1" fill="#ef4444" />
+            <rect x="2" y="2" width="1" height="1" fill="#fef08a" />
+          </g>
+          {hasEventCall && (
+            <g style={{ animation: 'ledBlink 0.35s infinite' }}>
+              {/* Ringing sound wave pixels around the phone */}
+              <rect x="-2" y="0" width="1" height="2" fill="#facc15" />
+              <rect x="6" y="0" width="1" height="2" fill="#facc15" />
+              <rect x="2" y="-2" width="1" height="1" fill="#fef08a" />
+            </g>
+          )}
+        </g>
       </svg>
+      {onAnswerPhone && (
+        <button
+          type="button"
+          className={`hotline-banner-btn ${hasEventCall ? 'hotline-active' : ''}`}
+          onClick={onAnswerPhone}
+          title="โทรศัพท์สายด่วนคดีอีเวนต์พิเศษ"
+        >
+          <PixelIcon name={hasEventCall ? 'phone_in_talk' : 'call'} size={15} />
+          {hasEventCall ? (
+            <>
+              <span>RING! รับสายคดีพิเศษ</span>
+              <span className="hotline-alert-pill">! สายเข้า</span>
+            </>
+          ) : (
+            <span>สายด่วน HQ</span>
+          )}
+        </button>
+      )}
     </div>
   );
 };
