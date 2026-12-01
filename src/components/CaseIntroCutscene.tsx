@@ -396,10 +396,12 @@ function renderSceneArtwork(caseId: string, phase: 1 | 2 | 3): React.ReactNode {
             </g>
           )}
           {/* Hungry Silhouette sneaking cake */}
-          <g className="silhouette-bob" transform={`translate(${phase >= 2 ? 6 : 0}, 0)`}>
-            <rect x="24" y="9" width="4" height="4" fill="#020617" />
-            <rect x="23" y="13" width="6" height="7" fill="#090d16" />
-            <rect x="29" y="14" width="4" height="2" fill="#78350f" />
+          <g transform={`translate(${phase >= 2 ? 6 : 0}, 0)`}>
+            <g className="silhouette-bob">
+              <rect x="24" y="9" width="4" height="4" fill="#020617" />
+              <rect x="23" y="13" width="6" height="7" fill="#090d16" />
+              <rect x="29" y="14" width="4" height="2" fill="#78350f" />
+            </g>
           </g>
         </>
       );

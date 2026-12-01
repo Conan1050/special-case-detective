@@ -65,8 +65,10 @@ export const CaseWarningCutscene: React.FC<CaseWarningCutsceneProps> = ({
             <rect x="20" y="4" width="24" height="10" fill="#ef4444" opacity="0.1" style={{ animation: 'ledBlink 0.45s infinite' }} />
 
             {/* Chief slamming desk */}
-            <g transform="translate(11, 8) scale(0.75)" style={{ animation: phase === 1 ? 'silhouetteBob 0.35s infinite' : undefined }}>
-              <PixelCharacterSprite avatarId="chief" shocked />
+            <g transform="translate(11, 8) scale(0.75)">
+              <g style={{ animation: phase === 1 ? 'silhouetteBob 0.35s infinite' : undefined }}>
+                <PixelCharacterSprite avatarId="chief" shocked />
+              </g>
             </g>
 
             {/* Desk */}

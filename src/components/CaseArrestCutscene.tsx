@@ -104,7 +104,7 @@ function renderArrestArtwork(caseId: string, phase: 1 | 2 | 3, culprit: Suspect)
           <rect x="52" y="5" width="7" height="15" fill="#0f172a" />
           <rect x="51" y="2" width="2" height="2" fill="#ef4444" style={{ animation: 'ledBlink 0.5s infinite' }} />
           <g transform="translate(8, 8) scale(0.75)"><PixelCharacterSprite avatarId="chief" /></g>
-          <g transform="translate(20, 8) scale(0.75)" style={{ animation: 'silhouetteBob 0.8s infinite' }}><PixelCharacterSprite avatarId="detective" /></g>
+          <g transform="translate(20, 8) scale(0.75)"><g style={{ animation: 'silhouetteBob 0.8s infinite' }}><PixelCharacterSprite avatarId="detective" /></g></g>
           <g transform="translate(34, 8) scale(0.75)"><PixelCharacterSprite avatarId={culprit.avatarId} shocked /></g>
           {/* Briefcase with $45K */}
           <rect x="37" y="16" width="6" height="4" fill="#78350f" />
@@ -145,7 +145,7 @@ function renderArrestArtwork(caseId: string, phase: 1 | 2 | 3, culprit: Suspect)
           <rect x="48" y="13" width="10" height="3" fill="#facc15" />
           {phase === 2 && <rect x="51" y="7" width="4" height="4" fill="#fbbf24" style={{ animation: 'ledBlink 0.6s infinite' }} />}
           <g transform="translate(5, 8) scale(0.75)"><PixelCharacterSprite avatarId="chief" /></g>
-          <g transform="translate(17, 8) scale(0.75)" style={{ animation: 'silhouetteBob 0.8s infinite' }}><PixelCharacterSprite avatarId="detective" /></g>
+          <g transform="translate(17, 8) scale(0.75)"><g style={{ animation: 'silhouetteBob 0.8s infinite' }}><PixelCharacterSprite avatarId="detective" /></g></g>
           <g transform="translate(33, 8) scale(0.75)"><PixelCharacterSprite avatarId={culprit.avatarId} shocked /></g>
           {phase === 2 && <Handcuffs x={34} y={17} />}
         </g>
@@ -214,7 +214,7 @@ function renderArrestArtwork(caseId: string, phase: 1 | 2 | 3, culprit: Suspect)
           <rect x="46" y="4" width="14" height="16" fill="#78350f" />
           <rect x="48" y="6" width="10" height="14" fill="#090d16" />
           <rect x="43" y="18" width="5" height="2" fill="#cbd5e1" />
-          <g transform="translate(6, 8) scale(0.75)" style={{ animation: 'silhouetteBob 0.8s infinite' }}><PixelCharacterSprite avatarId="detective" /></g>
+          <g transform="translate(6, 8) scale(0.75)"><g style={{ animation: 'silhouetteBob 0.8s infinite' }}><PixelCharacterSprite avatarId="detective" /></g></g>
           <g transform="translate(18, 8) scale(0.75)"><PixelCharacterSprite avatarId="chief" /></g>
           <g transform="translate(34, 8) scale(0.75)"><PixelCharacterSprite avatarId={culprit.avatarId} shocked /></g>
           {phase === 2 && <Handcuffs x={35} y={17} />}
@@ -355,7 +355,7 @@ function renderArrestArtwork(caseId: string, phase: 1 | 2 | 3, culprit: Suspect)
           <rect x="47" y="14" width="15" height="2" fill="#78350f" />
           <rect x="50" y="10" width="8" height="4" fill="#334155" />
           <rect x="51" y="11" width="6" height="2" fill={phase === 1 ? '#ef4444' : '#38bdf8'} style={{ animation: 'ledBlink 0.7s infinite' }} />
-          <g transform="translate(5, 8) scale(0.75)" style={{ animation: 'silhouetteBob 0.9s infinite' }}><PixelCharacterSprite avatarId="detective" /></g>
+          <g transform="translate(5, 8) scale(0.75)"><g style={{ animation: 'silhouetteBob 0.9s infinite' }}><PixelCharacterSprite avatarId="detective" /></g></g>
           <g transform="translate(17, 8) scale(0.75)"><PixelCharacterSprite avatarId="chief" /></g>
           <g transform="translate(32, 8) scale(0.75)"><PixelCharacterSprite avatarId={culprit.avatarId} shocked /></g>
           {phase === 2 && <Handcuffs x={33} y={17} />}
